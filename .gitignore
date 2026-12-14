@@ -22,8 +22,8 @@ build/
 dist/
 
 # Local simulation/training output; publish large datasets via manifests or LFS
-/data/raw/
-/data/processed/
+/*/data/raw/
+/*/data/processed/
 /checkpoints/
 /outputs/
 /runs/
