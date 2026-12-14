@@ -7,14 +7,18 @@
   "data_license": null,
   "datasets": [
     {
-      "scenario": "supply",
+      "scenario": "parcel_induction",
+      "simulation_path": "envs/parcel_induction/",
+      "data_path": "data/parcel_induction/",
       "task_ids": ["S1", "S2", "S3", "S4"],
       "episode_count": null,
       "format": null,
       "files": []
     },
     {
-      "scenario": "picking",
+      "scenario": "sorting",
+      "simulation_path": "envs/sorting/",
+      "data_path": "data/sorting/",
       "task_ids": ["P1", "P2", "P3", "P4"],
       "episode_count": null,
       "format": null,
@@ -22,6 +26,8 @@
     },
     {
       "scenario": "palletizing",
+      "simulation_path": "envs/palletizing/",
+      "data_path": "data/palletizing/",
       "task_ids": ["T1", "T2", "T3", "T4"],
       "episode_count": null,
       "format": null,
