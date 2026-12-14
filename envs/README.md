@@ -2,11 +2,11 @@
 
 三个场景的代码分别放在下列目录。每个场景覆盖四项任务，当前等待上传实际实现。
 
-| 目录 | 场景 | 任务 |
-| --- | --- | --- |
-| [supply](supply/README.md) | 供包 | S1–S4 |
-| [picking](picking/README.md) | 拣选 | P1–P4 |
-| [palletizing](palletizing/README.md) | 拆码托 | T1–T4 |
+| 仿真目录 | 场景 | 任务 | 对应数据 |
+| --- | --- | --- | --- |
+| [parcel_induction](parcel_induction/README.md) | 供包 Parcel Induction | S1–S4 | [data/parcel_induction](../data/parcel_induction/README.md) |
+| [sorting](sorting/README.md) | 拣选 Sorting | P1–P4 | [data/sorting](../data/sorting/README.md) |
+| [palletizing](palletizing/README.md) | 码托 Palletizing | T1–T4 | [data/palletizing](../data/palletizing/README.md) |
 
 共用的机器人、传感器和仿真工具可在代码上传后提取到 `envs/common/`，无需预先复制三份。
 
