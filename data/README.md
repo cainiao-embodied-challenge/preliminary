@@ -2,12 +2,23 @@
 
 本目录管理三个场景的公开采集数据、小样本与下载清单。当前数据尚未上传，清单模板不代表已发布数据。
 
+## 场景与数据入口
+
+| 场景 | 数据目录 | 对应仿真 |
+| --- | --- | --- |
+| 供包 Parcel Induction | [parcel_induction](parcel_induction/README.md) | [envs/parcel_induction](../envs/parcel_induction/README.md) |
+| 拣选 Sorting | [sorting](sorting/README.md) | [envs/sorting](../envs/sorting/README.md) |
+| 码托 Palletizing | [palletizing](palletizing/README.md) | [envs/palletizing](../envs/palletizing/README.md) |
+
+每个场景的数据与仿真一一对应，按任务编号、环境版本和数据版本进行管理。
+
 ## 存放方式
 
 | 内容 | 位置 | 用途 |
 | --- | --- | --- |
 | 数据清单 | `manifests/` | 记录版本、任务覆盖、下载地址、大小与校验值 |
-| 小样本 | `samples/` | 少量可公开的样例及格式说明 |
+| 场景小样本 | `<场景标识>/samples/` | 各场景可公开的小样本与读取示例 |
+| 通用格式说明 | `samples/` | 跨场景的数据字段与样例组织说明 |
 | 本地完整数据 | `raw/`、`processed/` | 采集与训练数据，默认不纳入普通 Git 历史 |
 
 完整数据集建议按场景和版本分包，使用对象存储、数据托管平台或 GitHub Releases 发布，仓库保留下载清单。需要将二进制文件纳入版本管理时，可先配置 Git LFS。
@@ -16,7 +27,7 @@ GitHub 网页上传单文件上限为 25 MiB，普通 Git 推送不支持超过 
 
 ## 发布数据
 
-1. 按场景拆分，明确任务编号 S1–S4、P1–P4 或 T1–T4。
+1. 分别放入 `parcel_induction/`、`sorting/`、`palletizing/` 对应目录，明确任务编号 S1–S4、P1–P4 或 T1–T4。
 2. 记录环境版本、采集配置、episode 数量、数据字段及单位。
 3. 在数据包中附字段说明、读取示例和适用的数据许可。
 4. 上传数据包后，复制 `manifests/datasets.template.json` 为对应版本清单，填写实际下载地址、文件大小和 SHA-256 校验值。
