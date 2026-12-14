@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "status": "template",
+  "description": "本场景数据清单模板；发布时填写实际版本、数据量、下载地址、校验值与许可。",
+  "dataset_version": null,
+  "environment_version": null,
+  "data_license": null,
+  "datasets": [
+    {
+      "scenario": "palletizing",
+      "simulation_path": "palletizing/simulation/",
+      "data_path": "palletizing/data/",
+      "task_ids": [
+        "T1",
+        "T2",
+        "T3",
+        "T4"
+      ],
+      "episode_count": null,
+      "format": null,
+      "files": []
+    }
+  ],
+  "file_entry_fields": [
+    "filename",
+    "download_url",
+    "size_bytes",
+    "sha256"
+  ]
+}
