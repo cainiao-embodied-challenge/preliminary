@@ -13,11 +13,11 @@
 
 ## 场景入口
 
-| 场景 | 安装、启动与采集说明 |
-| --- | --- |
-| 供包 | [envs/supply/README.md](../envs/supply/README.md) |
-| 拣选 | [envs/picking/README.md](../envs/picking/README.md) |
-| 拆码托 | [envs/palletizing/README.md](../envs/palletizing/README.md) |
+| 场景 | 安装、启动与采集说明 | 对应数据 |
+| --- | --- | --- |
+| 供包 Parcel Induction | [envs/parcel_induction](../envs/parcel_induction/README.md) | [data/parcel_induction](../data/parcel_induction/README.md) |
+| 拣选 Sorting | [envs/sorting](../envs/sorting/README.md) | [data/sorting](../data/sorting/README.md) |
+| 码托 Palletizing | [envs/palletizing](../envs/palletizing/README.md) | [data/palletizing](../data/palletizing/README.md) |
 
 三个场景均需在代码发布时写明：依赖及版本、资产获取方式、任务配置、观测和动作格式、重置/终止条件、采集命令、数据格式与推理示例。安装依赖应由实际仿真代码确定。
 
