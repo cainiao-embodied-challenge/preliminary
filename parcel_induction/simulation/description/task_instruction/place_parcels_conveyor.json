@@ -1,0 +1,11 @@
+{
+  "full_description": "one parcel of a random size waits label-down at a random spot on the discharge chute; pick it up, flip it label-up, and put it on the moving conveyor belt, which carries it away",
+  "schema": "{A} notifies the parcel, {D} notifies the conveyor belt",
+  "preference": "num of words should not exceed 18",
+  "seen": [
+    "Pick up {A}, flip it over, and place it on {D} with the label facing up."
+  ],
+  "unseen": [
+    "Pick up {A}, flip it over, and place it on {D} with the label facing up."
+  ]
+}

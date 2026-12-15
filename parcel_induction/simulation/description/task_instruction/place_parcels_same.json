@@ -1,0 +1,11 @@
+{
+  "full_description": "two parcels of the same random size wait at random spots on the discharge chute, labels already up; pick them up one by one and put them on the moving conveyor belt with the label facing up, which carries them away",
+  "schema": "{A} {B} notify the two same-size parcels, {D} notifies the conveyor belt",
+  "preference": "num of words should not exceed 18",
+  "seen": [
+    "Pick up the two identical parcels {A} and {B} one by one and place them on {D} with the label facing up."
+  ],
+  "unseen": [
+    "Pick up the two identical parcels {A} and {B} one by one and place them on {D} with the label facing up."
+  ]
+}

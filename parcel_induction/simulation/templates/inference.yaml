@@ -1,0 +1,70 @@
+# inference.yaml 模板 —— 提交方按实际情况填写，不得留空
+# 协议字段名以 induction/scripts/eval_policy_xpolicylab.py 为准
+
+protocol:
+  data_format_version: "v1.0"
+  action_type: "joint"        # joint | qpos | ee | endpose
+  frequency: 30               # 必须与评测 --frequency 一致
+
+# 运行入口（主办方服务器按此拉起策略）
+entrypoint:
+  policy_name: "<policy_name>"           # 对应 XPolicyLab/policy/<policy_name>/
+  eval_sh: "code/scripts/smoke_eval.sh"  # 或 XPolicyLab/policy/<name>/eval.sh
+  conda_env: "<policy_conda_env>"
+  transport: "tcp"            # tcp(model_client) | ws(WsModelClient)
+  host: "127.0.0.1"
+  port: 0                     # 0 表示由 eval_policy_server 分配
+
+# 模型加载
+model:
+  path: "models/model.safetensors"
+  sha256: "<sha256>"
+  config: "configs/model.json"
+  norm_stats: "configs/norm_stats.json"
+
+# 观测预处理（与训练时逐项一致）
+observation:
+  use_cameras: ["cam_head", "cam_left_wrist", "cam_right_wrist", "cam_third_view"]
+  color_order: "rgb"          # rgb | bgr（按协议协议输出为 rgb，模型内部是否转 bgr 需写明）
+  image_size: [224, 224]      # [H, W]，模型输入尺寸
+  image_resize: "bilinear"    # bilinear | nearest | none
+  normalize:
+    mean: [0.5, 0.5, 0.5]
+    std: [0.5, 0.5, 0.5]
+  state_fields: ["left_arm_joint_state", "left_ee_joint_state",
+                 "right_arm_joint_state", "right_ee_joint_state"]
+  state_normalization: "zscore"   # zscore | minmax | none，参数来自 norm_stats.json
+  use_depth: false
+  language:
+    source: "instruction"
+    tokenizer: "<tokenizer name/version>"
+    max_length: 64
+
+# 动作输出
+action:
+  chunk_size: 1               # 一次返回的步数（>1 时须写明如何与 frequency 配合）
+  # action_type=joint: 14 维 [l_arm(6), l_grip(1), r_arm(6), r_grip(1)]
+  # action_type=ee:    16 维 [l_pose(7), l_grip(1), r_pose(7), r_grip(1)]
+  denormalize: true
+  gripper:
+    convention: "0=open,1=close"   # 写清开闭方向与范围
+    range: [0.0, 1.0]
+  pose_convention: "xyz_quat_wxyz"   # 仅 action_type=ee 时需要
+
+# 运行与确定性开关
+runtime:
+  device: "cuda:0"
+  dtype: "bfloat16"           # float32 | float16 | bfloat16
+  seed: 0
+  deterministic: true         # torch.use_deterministic_algorithms(True) 等
+  tf32: false                 # 若开启请写明
+  cudnn_benchmark: false
+  num_threads: 1
+  batch_size: 1
+  compile: false
+
+# 已知差异/限制（提交方自述）
+notes: |
+  - 与本地评测环境的任何差异（GPU 型号、驱动、CUDA、PyTorch、SAPIEN 版本）
+  - 是否依赖随机性（采样温度等）
+  - 异常行为（超时/空 chunk/崩溃）时的默认处理

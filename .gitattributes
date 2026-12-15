@@ -9,3 +9,4 @@
 *.mp4 binary
 *.zip binary
 *.gz binary
+**/box2_Link.dae filter=lfs diff=lfs merge=lfs -text
