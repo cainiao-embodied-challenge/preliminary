@@ -89,7 +89,8 @@ class Worker:
         self.images = {}
         self.thread = Thread(target=self.loop, daemon=True)
         self.thread.start()
-        self.commands.put(('reset', {'variant': 'T3', 'seed': 0, 'sku': 'L'}))
+        # 启动默认取 clean-eligible 的 T3 seed17（count=None 流稳定）；seed0 在 count=None 下冷启动初始垛边缘不稳。
+        self.commands.put(('reset', {'variant': 'T3', 'seed': 17, 'sku': 'L'}))
 
     def recording_state(self):
         recording = self.recordings.get(self.run_id)

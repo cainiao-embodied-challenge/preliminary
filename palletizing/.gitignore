@@ -1,1 +1,3 @@
 *__pycache__*
+# 采集运行产生的种子清单/交付脚手架，不随包发布（官方固定场景在 seeds/）
+data/palletizing*
