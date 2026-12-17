@@ -1,0 +1,19 @@
+# 评测调度配置模板（主办方内部评测用；每个场景一份，配合对应 --task-config）
+# 用法示例:
+# bash scripts/eval_policy.sh multitask --config <本文件> \
+#   --policy-name <policy_name> --ckpt-name <ckpt_label> \
+#   --env-cfg-type aloha_agilex --task-config shelf_seed_by_color_cam \
+#   --action-type joint --frequency 30 --seed 0 --test-num 50 \
+#   --policy-conda-env <policy_env> --eval-env-conda-env <eval_env>
+gpu_ids: "0"            # 可用 GPU 列表，如 "0"、"0-7"
+jobs_per_gpu: 1
+num_workers: 1
+enable_remote: false    # true: 只起本机仿真客户端，连接已启动的远端 policy server
+policy_server_ip: 127.0.0.1
+policy_server_port: [18080]
+
+tasks:                  # 仅填 task_name；一个配置只对应一个 --task-config
+  - shelf_seed_by_color
+  # - sort_goods_from_shelf_into_crate
+  # - shelf_pick_by_instruction
+  # - crate_transfer_by_instruction

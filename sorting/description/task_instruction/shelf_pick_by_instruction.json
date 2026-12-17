@@ -1,0 +1,12 @@
+{
+    "full_description": "Language-selective shelf unloading: six goods sit grouped by colour on the two-tier shelf, and the table holds one grey crate with no partitions. The target is fixed: exactly 2 yellow cylinders (one per arm) are picked from the shelf and placed into the grey crate, while the other 4 differently coloured goods stay on the shelf. The target colour and count are fixed, not arbitrary.",
+    "schema": "{A} notifies the colour group to pick",
+    "preference": "num of words should not exceed 15",
+    "seen": [
+        "Pick {A} from the shelf into the grey crate."
+    ],
+    "unseen": [
+        "Take {A} off the shelf and place them into the grey crate.",
+        "Unload {A} from the shelf to the grey crate on the table."
+    ]
+}

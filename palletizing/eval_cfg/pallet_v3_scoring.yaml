@@ -1,0 +1,34 @@
+# palletizing_v3 评测计分常量（非 env_cfg；环境/资产冻结，仅评测侧可调）
+# 由 pallet_v3_scoring.py 的 ScoringConfig 加载；缺省项用 dataclass 默认值。
+# 所有权重/容差集中于此，方便后续微调，不改代码。
+
+weights:
+  process: 0.5            # 场景综合分 = process*过程分 + task*任务分（过程/任务等权）
+  task: 0.5
+  completion: 0.3333333333  # 任务分 3 子分权重（完成/合规/空间，默认等权）
+  compliance: 0.3333333333
+  space: 0.3333333334
+  space_height: 0.5       # 空间利用率分内部：高度紧凑 vs  footprint 紧凑（默认等权）
+  space_footprint: 0.5
+  # 任务间等权、任务内场景间等权由聚合逻辑保证（均值），无需在此配置。
+
+tolerances:
+  tilt_tol_rad: 0.07      # 倾倒角容差（env max_tilt_rad=0.06 + 微抖裕量）；超过判倾倒
+  boundary_tol_m: 0.002   # 越界容差（米）； footprint 角点超出托盘边 <= 此值不算越界
+  linear_vel_tol: 0.02    # 平稳判据：线速度模 < 此值 (m/s)
+  angular_vel_tol: 0.1    # 平稳判据：角速度模 < 此值 (rad/s)
+  projection_full_eps: 0.0000001  # 投影比 >= 1-eps 视为完全在托盘内
+
+settlement:
+  settle_wait_seconds: 1.0   # 结算前静止等待窗（待纸箱稳定），= env hold_seconds
+  veto_iteration_cap: 3      # 循环迭代安全上限倍率（兜底；自然碰撞放行后通常不再触发冻结）
+  natural_collision: true    # true=放行碰撞否决，让 PhysX 自然接触力裁决碰撞（遵循自然规律，
+                             #      去掉人为冻结物理的系统干预，不覆盖策略指令）；false=保留 env 原否决
+
+space:
+  # 空间利用率分（码托）：以 plan 最优布局为参照，越紧凑越高分。
+  # height_score = clamp(plan_height / actual_height, 0, 1)
+  # footprint_score = clamp(plan_footprint_union / actual_footprint_union, 0, 1)
+  # space = space_height*height_score + space_footprint*footprint_score
+  # 仅在 completion==1 且 compliance==1 时计分，否则 0；拆托默认满分。
+  enabled: true

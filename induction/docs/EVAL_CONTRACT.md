@@ -1,0 +1,234 @@
+# 评测契约与提交包规范（induction / RoboTwin）
+
+目标：保证**提交方在自己机器上跑出的结果，主办方能在自有机器上复评并对齐**。
+基线：本仓库 `induction/` 目录（envs / seeds / scripts / env_cfg / description / assets /
+XPolicyLab 精简框架 / templates）。
+
+> 复评以主办方使用本仓库评测脚本复跑的结果为准；提交方 `results.json` 仅作参考与逐 seed 对齐用途。
+> 固定部分（仿真环境、seeds、评测脚本、XPolicyLab 框架）由本仓库 git 提供，提交方不得修改、不要重复提交。
+
+---
+
+## 1. 官方评测入口与观测/动作协议（现状）
+
+### 1.1 入口脚本（本仓库 `induction/scripts/`）
+| 脚本 | 用途 |
+|---|---|
+| `eval_policy.sh` | 统一入口：`serve` 启 policy server 池；`multitask`/`--config` 走调度评测；其余参数走单任务评测 |
+| `eval_policy_multitask.py` | 配置驱动的多任务/多种子调度评测（`--policy-name/--policy-conda-env/--eval-env-conda-env/--action-type/--frequency` 等） |
+| `eval_policy_xpolicylab.py` | 单任务/批量评测执行（连接 policy server、obs→action 循环、判分） |
+| `eval_policy_server.py` | 按 `XPolicyLab/policy/<policy_name>/eval.sh` 拉起 policy server 池 |
+
+策略运行框架（精简）随本仓库提供：`induction/XPolicyLab/`，只保留框架代码与 `policy/demo_policy`
+模板，不含其他策略实现与权重。策略入口约定：`induction/XPolicyLab/policy/<policy_name>/eval.sh`；
+或远端 server（`--policy-server-ip/--policy-server-port`）。
+连接协议：legacy TCP `client_server.model_client.ModelClient(host, port)` 或 websocket `client_server.ws.WsModelClient`。
+策略生命周期接口：`reset` / `prepare_policy_case(task_name, seed, instruction, action_type)` / `get_action` / `notify_trial_end(task_name, seed, success)`。
+
+### 1.2 观测（policy 收到的，`data_format_version: v1.0`）
+```jsonc
+{
+  "data_format_version": "v1.0",
+  "instruction": "<语言指令>",
+  "instructions": ["<语言指令>"],
+  "env_idx": 0,
+  "vision": {
+    "cam_head":        {"color": "<H x W x 3 ndarray>", "shape": [H, W], "depth"?: ..., "intrinsic_matrix"?: ..., "extrinsics_matrix"?: ...},
+    "cam_left_wrist":  {...},
+    "cam_right_wrist": {...},
+    "cam_third_view":  {...}   // 若任务渲染第三视角；仅人工观测/回放，不进入默认训练与推理输入
+  },
+  "state": {
+    "left_arm_joint_state": [6],
+    "left_ee_joint_state": [1],
+    "right_arm_joint_state": [6],
+    "right_ee_joint_state": [1],
+    "left_ee_pose": [7],       // xyz + quat(w,x,y,z)
+    "right_ee_pose": [7],
+    "left_tcp_pose"?: ..., "right_tcp_pose"?: ...
+  },
+  "additional_info": {"frequency": 30}
+}
+```
+图像为 RGB，采集分辨率 320×240（cam_head: D435，wrist: D435_Wide90，third_view: D435_Wide75，
+见 `env_cfg/task_config/_camera_config.yml`，换机器必须用同一份配置）。
+注意：场景共采集 4 路画面，但**默认训练与推理只会使用前 3 路**
+（`cam_head / cam_left_wrist / cam_right_wrist`，对应 `templates/infer_params.yaml` 的 `cameras`），
+`cam_third_view` 仅用于人工观测/回放，不参与决策，详见 `docs/CAMERA_USAGE.md`。
+
+### 1.3 动作（policy 返回 action chunk）
+- `action_type = "joint"`（别名 `qpos`）：每步 14 维
+  `[left_arm_joint_state(6), left_ee_joint_state/left_gripper(1), right_arm_joint_state(6), right_ee_joint_state(1)]`
+  或同名字段的 Mapping。
+- `action_type = "ee"`（别名 `endpose`）：每步 16 维
+  `[left_ee_pose(7: xyz+quat), left_gripper(1), right_ee_pose(7), right_gripper(1)]`
+  或同名字段的 Mapping。
+- policy 返回单步或 chunk（list/ndarray，N×D）；空 chunk 直接判错。
+- `frequency` 为仿真控制频率（`--frequency` / `additional_info.frequency`），**双方必须一致**。
+- 官方一键入口内置的 `Lerobot_Pi05` 适配器只输出 `action_type=joint`（14 维）；协议层仍保留
+  `ee`/`endpose` 定义以兼容底层自定义策略入口。
+
+### 1.4 场景与判分
+| 场景 (task_name) | 评测 task_config | XPolicyLab env_cfg_type |
+|---|---|---|
+| place_parcels_nolabel3 | place_parcels_nolabel3_cam | aloha_agilex |
+| place_parcel_single | place_parcel_single_cam | aloha_agilex |
+| place_parcels_nolabel | place_parcels_nolabel_cam | aloha_agilex |
+| place_parcels_same | place_parcels_same_cam | aloha_agilex |
+
+- `env_cfg_type` 是 XPolicyLab robot profile 名 `aloha_agilex`（下划线，见 `XPolicyLab/utils/robot/_robot_info.json`
+  与 `env_cfg/aloha_agilex.yml`），不要填 RoboTwin 的 embodiment 名 `aloha-agilex`。
+- 判分：`task_env.check_success()`；策略评测（`is_test=True`）下，只要某包裹在标签朝上（label-up）
+  状态下与传送带面接触，即记该包裹成功，之后在传送带上翻滚/滑走不撤销；多包裹场景需全部包裹满足
+  才判成功。数据采集路径的判分逻辑不变。
+- 步数上限（`env_cfg/task_config/_eval_step_limit.yml`，已合并进场景逻辑）：place_parcel_single 500、
+  place_parcels_nolabel 700、place_parcels_same 700、place_parcels_nolabel3 1000。
+- 场景布局由 seed + `np.random` 调用顺序唯一决定 → 双方必须使用**同一份 `induction/envs/` 代码**。
+
+### 1.5 评测种子与一键评测入口（20 固定 + 20 现场随机）
+- **官方评测总览**：四个场景各 10 条（5 条固定 seed + 5 条随机 seed），共 40 条：
+  - **固定 20 条（每场景 5 条，每次评测永远一致）**：从每个场景 `seeds/<task>_seed.txt`
+    的 50 个数据采集 seed 中每隔 10 个取 1 个（索引 `0, 10, 20, 30, 40`）：
+    | 场景 (task) | task_config | 固定评测 seeds |
+    |---|---|---|
+    | place_parcel_single | place_parcel_single_cam | [0, 10, 20, 32, 42] |
+    | place_parcels_nolabel | place_parcels_nolabel_cam | [0, 14, 26, 42, 57] |
+    | place_parcels_same | place_parcels_same_cam | [0, 13, 26, 37, 51] |
+    | place_parcels_nolabel3 | place_parcels_nolabel3_cam | [0, 17, 37, 53, 74] |
+  - **随机 20 条（每场景 5 条，每次评测现场随机生成）**：由 RoboTwin 在每次评测时现场生成新的
+    候选 seed（不固化、不复用旧结果；排除四个场景 50 个采集 seed 的并集、场景间不重复），
+    沿用 `--expert_check true` 先由脚本化专家 `play_once()` + `check_success()` 预检布局可解性，
+    不可解/不稳定 seed 自动跳过并由后续候选补足，直到每场景完成 5 条有效 episode。
+    `summary` 只记录实际评测到的 seed 与成功率，不保存随机候选池文件。`--random-seed` 可复现本次
+    随机批次，默认每次自动生成新的随机种子。
+- **推理框架**：统一使用纯 LeRobot（PyTorch）加载 LeRobot PI05 微调 checkpoint，模型架构来自
+  `https://huggingface.co/lerobot/pi05_base`（pi0.5）；不依赖 openpi/JAX/XLA，同时兼容 NVIDIA CUDA
+  与 AMD ROCm（自动检测设备，支持 bf16/fp32）。提交方无需配置环境，入口会自动探测仿真 conda
+  环境和带 torch+lerobot 的策略 Python 环境；必要时可用 `LEROBOT_PI05_PYTHON` 或 `--policy-env` 指定。
+- **一键入口**（只需提供模型路径，推理参数可选）：
+  ```bash
+  cd induction
+  bash scripts/eval_submission.sh --model-path <LeRobot_PI05_ckpt_dir>
+  # 或显式指定推理参数文件 / 覆盖少量参数
+  bash scripts/eval_submission.sh --model-path <LeRobot_PI05_ckpt_dir> \
+      --infer-params templates/infer_params.yaml \
+      --dtype bf16 --action-chunk-steps 25 --gpus 0
+  ```
+  模型路径需为 LeRobot 微调 checkpoint 目录（`config.json` + `model.safetensors` +
+  `policy_preprocessor.json` / `policy_postprocessor.json`）；也可指向包含 `pretrained_model/`
+  或 `checkpoints/...` 的父目录自动查找。`--infer-params` 支持 YAML/JSON（字段见
+  `templates/infer_params.yaml`，默认 `action_type=joint`(14 维)、`frequency=30`、三路相机
+  `cam_head/cam_left_wrist/cam_right_wrist`；提示词默认按 `instruction_type=seen` 为每个
+  episode 按其 seed 用与数据采集同源的生成逻辑现场生成，可选 `unseen`；也可用 `prompts` /
+  `--prompt` 显式固定覆盖）。输出目录默认
+  `eval_result/eval_submission/<时间戳>/`，包含 `summary.json` / `summary.txt`、
+  `scenes/<task>/{fixed,random}/eval.log`、`eval.args`；退出码非 0 表示有场景失败或未跑满。
+- 评测 `task_config` 必须显式指定（如 `place_parcels_nolabel3_cam`），不要依赖默认值 `demo_clean`
+  （本包不含 `demo_clean.yml`；XPolicyLab 模板 `eval.sh` 默认链路不传 `--task_config`）。
+  一键入口已为每个场景显式传入对应 `task_config`。
+- 底层单任务/调试入口（评测框架内部仍复用）：
+  ```bash
+  bash scripts/eval_policy.sh --bench_name RoboTwin --task_name <task> --task_config <cfg> \
+      --policy_name Lerobot_Pi05 --host <ip> --port <port> --protocol ws \
+      --seed <seed> --test_num 1 --action_type joint --frequency 30
+  ```
+  或本地自测通用接口 `scripts/eval_parcel_suite.py`（`--mode fixed` 按采集 seed 复现；
+  `--mode random` 现场采样并由专家预检过滤可解布局，详细参数见 `README.md`）。
+  评测前需在评测环境安装 `pip install -e induction/XPolicyLab`。
+
+---
+
+## 2. 提交包目录树（提交方固定按此提交）
+
+```
+团队名称_初赛提交材料/
+├── README.md                       # 三个场景的任务编号、模型及配置路径、运行命令（必填字段见 §3-S1）
+├── parcel_induction/               # 供包（S1–S4）
+│   ├── models/
+│   │   └── pretrained_model/       # LeRobot PI05 微调 checkpoint 目录（S1–S4 共用一份权重）
+│   │       ├── config.json
+│   │       ├── model.safetensors
+│   │       ├── policy_preprocessor.json / .safetensors
+│   │       └── policy_postprocessor.json / .safetensors
+│   ├── code/
+│   │   ├── train.py                # 训练代码
+│   │   ├── infer.py                # 模型加载与推理代码
+│   │   ├── evaluate.py             # 本地评测代码
+│   │   ├── scripts/
+│   │   │   ├── train.sh            # 启动训练
+│   │   │   ├── infer.sh            # 启动推理
+│   │   │   └── evaluate.sh         # 启动本地评测
+│   │   ├── requirements.txt        # 依赖及精确版本
+│   │   └── INSTALL.md              # 环境安装说明
+│   ├── configs/
+│   │   ├── model.json              # 模型配置（与 checkpoint config.json 对齐）
+│   │   ├── train.yaml              # 训练参数
+│   │   ├── inference.yaml          # 推理配置（按 templates/inference.yaml 填全）
+│   │   ├── infer_params.yaml       # 一键评测入口参数（按 templates/infer_params.yaml 填全）
+│   │   └── norm_stats.json         # 数据归一化参数
+│   └── docs/
+│       ├── reproduction_report.md  # 复现与调优说明
+│       ├── data_report.md          # 数据使用与补采说明
+│       ├── logs/
+│       │   └── validation.log      # 本地验证日志（含逐 seed 记录）
+│       ├── results.json            # 各任务自评分数
+│       └── videos/
+│           └── demo.mp4            # 供包任务演示视频
+├── …                               # 其余两个场景的目录结构同上
+```
+
+### 2.1 由本仓库 git 提供（提交方无需另交、不得修改）
+| 内容 | 位置 |
+|---|---|
+| 仿真环境与场景 | `envs/`、`env_cfg/`、`description/`、`assets/` |
+| 固定 seeds | `seeds/*_seed.txt` |
+| 评测脚本 | `scripts/eval_submission.py`、`eval_submission.sh`、`eval_policy.sh`、`eval_policy_multitask.py`、`eval_policy_xpolicylab.py`、`eval_policy_server.py` |
+| 策略运行框架（精简） | `XPolicyLab/`（含 `policy/demo_policy` 模板、`policy/Lerobot_Pi05/` 内置 LeRobot PI05 适配器与协议说明；`eval_policy.sh` 依赖） |
+| 模板与契约 | `templates/infer_params.yaml`、`templates/inference.yaml`、`templates/submission_README.md`、`docs/EVAL_CONTRACT.md` |
+
+对接方式（一键入口使用内置 `Lerobot_Pi05` 适配器；提交方只需提供 LeRobot 微调 checkpoint）：
+- **一键评测（默认）**：`bash scripts/eval_submission.sh --model-path <LeRobot_PI05_ckpt_dir>
+  [--infer-params <yaml/json>]`；入口自动拉起内置 `XPolicyLab/policy/Lerobot_Pi05/` 插件服务端与
+  仿真评测客户端，执行固定 20 + 随机 20，输出 `summary.json` / `summary.txt`。
+- 如需自定义远端策略服务（非默认），仍可实现 §1 的协议与生命周期，写明 `host`/`port`/`transport`，
+  使用底层 `eval_policy.sh` 连接。
+
+---
+
+## 3. 提交方必须提供（清单 + 验收标准）
+
+| # | 项目 | 要点 | 验收标准 |
+|---|---|---|---|
+| S1 | **README.md** | 任务编号↔场景映射（task_name/task_config/seeds）、`model_path`（LeRobot PI05 checkpoint 目录）、推理参数文件路径、`action_type`、`frequency`、一键评测/推理启动命令、运行/评测命令、复现步骤、已知限制；**必须写明"最终成绩以主办方复评结果为准"** | 主办方按 README 可完成复评，无需口头补充 |
+| S2 | **权重** | `models/pretrained_model/` 下 LeRobot checkpoint（`config.json` + `model.safetensors` + pre/post processor；共用一份权重需在 README/results.json 写明）；写明 `model.safetensors` sha256 与对应 `config.json`/`norm_stats.json` | sha256 一致、可正常加载 |
+| S3 | **推理对接** | `code/infer.py` + `scripts/infer.sh` 可独立运行；模型加载与推理使用纯 LeRobot PI05（兼容 CUDA/ROCm），并满足一键入口 `scripts/eval_submission.sh --model-path ...` 直接跑通 | 主办方用本仓库 `eval_submission.sh` 能直接拉起并返回合法 action chunk |
+| S4 | **configs/** | `infer_params.yaml` 按 `templates/infer_params.yaml` 填全；`inference.yaml` 按 `templates/inference.yaml` 填全（action_type/frequency/图像预处理/state 归一化/chunk/device/dtype/seed/deterministic 等，无空缺）；`norm_stats.json` 说明推理时按维度用法；`model.json`/`train.yaml` 完整 | 与 `policy/infer` 实际行为一致 |
+| S5 | **docs/** | `validation.log` 含逐 seed 运行记录；`results.json` 含各任务成功数/总数/成功率/action_type/frequency/环境摘要；`data_report.md` 写明训练数据来源（主办方提供的批次/方式 或 自采）、所用 induction commit、seeds、是否补采及方式；`reproduction_report.md` 复现与调优说明；`demo.mp4` 可播放 | 结果可与主办方复评逐 seed 对齐 |
+| S6 | **环境锁定** | `requirements.txt` 精确版本；`INSTALL.md` 写明 Python/CUDA/驱动/PyTorch/SAPIEN 版本、安装与运行命令、依赖的仿真仓 commit（建议附 environment.yml/Dockerfile） | 干净环境按 INSTALL.md 可复现安装 |
+| S7 | **三个场景完整** | 每个场景目录同构（权重/配置/脚本可复用，但各自对应场景；共享部分须在 README 注明） | 三场景均可按 README 复评 |
+
+---
+
+## 4. 复评流程（建议）
+
+1. 收包 → 检查 §2 目录树与 §3 各项。
+2. 按提交方 `README.md` 的 `model_path` 与 `infer_params.yaml`，用一键入口
+   `bash scripts/eval_submission.sh --model-path <ckpt_dir> --infer-params <yaml>` 执行官方评测
+   （固定 20 + 现场随机 20，共 40 条）。
+3. 收集 `summary.json` / `summary.txt` 与逐 seed 日志（`scenes/<task>/{fixed,random}/eval.log`）。
+4. 与提交方 `docs/results.json` / `validation.log` 逐 seed 对齐（固定 20 可逐 seed 核对；
+   随机 20 因每次现场生成，按同分布成功率对比），列出差异 episode。
+5. 差异超出预期 → 对照 `infer_params.yaml`、环境（GPU 驱动/CUDA/ROCm/PyTorch/SAPIEN/渲染）、预处理设置排查原因。
+6. 出具复评报告：汇总成功率 + 逐 seed 差异 + 环境/配置核查结论。
+
+---
+
+## 5. 验收 checklist（提交方打包前 & 主办方收包时）
+
+- [ ] 目录树符合 §2（含三个场景；供包 `parcel_induction/`，模型为 LeRobot PI05 checkpoint 目录）
+- [ ] README.md 含 S1 全部字段，并写明"最终成绩以主办方复评结果为准"
+- [ ] 一键入口明确可跑：`scripts/eval_submission.sh --model-path <ckpt_dir> --infer-params <yaml>`
+- [ ] `configs/infer_params.yaml` / `configs/inference.yaml` 按模板填全，`norm_stats.json` 用法说明明确
+- [ ] `docs/validation.log`/`results.json`/`data_report.md` 齐全（固定 20 逐 seed 对齐，随机 20 记录实际 seed）
+- [ ] `requirements.txt`/`INSTALL.md` 环境锁定齐全
+- [ ] 主办方复跑：固定 20 逐 seed 对齐，随机 20 按同分布成功率对比

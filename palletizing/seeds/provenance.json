@@ -1,0 +1,145 @@
+{
+  "schema": "pallet_v3_eval_seeds/v1",
+  "generated_at": "2026-12-17T03:47:52.117530+00:00",
+  "training_data": "lerobot_data/palletizing_v1216_nodepth_overview",
+  "source_fingerprint": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+  "sources": [
+    "palletizing_v3_ndov",
+    "palletizing_v3_dagger_d005_ndov",
+    "palletizing_v3_dagger_d010_ndov",
+    "palletizing_v3_dagger_d015_ndov",
+    "palletizing_v3_ext_d025_ndov",
+    "palletizing_v3_ext_d040_ndov",
+    "palletizing_v3_ext_s20_ndov",
+    "palletizing_v3_ext_s30_ndov"
+  ],
+  "source_episode_counts": {
+    "palletizing_v3_ndov": {
+      "T1": 51,
+      "T2": 52,
+      "T3": 58,
+      "T4": 43
+    },
+    "palletizing_v3_dagger_d005_ndov": {
+      "T1": 7,
+      "T2": 8,
+      "T3": 8,
+      "T4": 8
+    },
+    "palletizing_v3_dagger_d010_ndov": {
+      "T1": 8,
+      "T2": 8,
+      "T3": 8,
+      "T4": 7
+    },
+    "palletizing_v3_dagger_d015_ndov": {
+      "T1": 8,
+      "T2": 8,
+      "T3": 8,
+      "T4": 7
+    },
+    "palletizing_v3_ext_d025_ndov": {
+      "T1": 8,
+      "T2": 8,
+      "T3": 8,
+      "T4": 8
+    },
+    "palletizing_v3_ext_d040_ndov": {
+      "T1": 8,
+      "T2": 8,
+      "T3": 8,
+      "T4": 7
+    },
+    "palletizing_v3_ext_s20_ndov": {
+      "T1": 8,
+      "T2": 8,
+      "T3": 7,
+      "T4": 7
+    },
+    "palletizing_v3_ext_s30_ndov": {
+      "T1": 8,
+      "T2": 8,
+      "T3": 7,
+      "T4": 8
+    }
+  },
+  "fixed_per_variant": 5,
+  "variants": {
+    "T1": {
+      "union_count": 51,
+      "clean_count": 51,
+      "fixed_rule": "equidistant over ascending clean-eligible seed union",
+      "fixed_indices": [
+        0,
+        12,
+        25,
+        38,
+        50
+      ],
+      "fixed_seeds": [
+        9,
+        393,
+        782,
+        6459,
+        9988
+      ]
+    },
+    "T2": {
+      "union_count": 52,
+      "clean_count": 52,
+      "fixed_rule": "equidistant over ascending clean-eligible seed union",
+      "fixed_indices": [
+        0,
+        13,
+        26,
+        38,
+        51
+      ],
+      "fixed_seeds": [
+        14,
+        7042,
+        8666,
+        9252,
+        9954
+      ]
+    },
+    "T3": {
+      "union_count": 59,
+      "clean_count": 59,
+      "fixed_rule": "equidistant over ascending clean-eligible seed union",
+      "fixed_indices": [
+        0,
+        14,
+        29,
+        44,
+        58
+      ],
+      "fixed_seeds": [
+        17,
+        4837,
+        29228,
+        59992,
+        99078
+      ]
+    },
+    "T4": {
+      "union_count": 46,
+      "clean_count": 46,
+      "fixed_rule": "equidistant over ascending clean-eligible seed union",
+      "fixed_indices": [
+        0,
+        11,
+        22,
+        34,
+        45
+      ],
+      "fixed_seeds": [
+        8,
+        366,
+        965,
+        8981,
+        9988
+      ]
+    }
+  }
+}

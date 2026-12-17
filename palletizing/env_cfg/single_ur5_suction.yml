@@ -1,0 +1,5 @@
+config:
+  robot: ur5_suction
+
+observation:
+  collect_freq: 10

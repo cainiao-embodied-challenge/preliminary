@@ -1,0 +1,1736 @@
+{
+  "9": {
+    "variant": "T1",
+    "seed": 9,
+    "count": 8,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 0,
+      "M": 0,
+      "S": 8
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 0.9874496000259018,
+      "entry_y_m": -0.00018066807627254312,
+      "entry_yaw_rad": -0.05218149631558709,
+      "pallet_xy_m": [
+        0.0025094257742925745,
+        -0.002840473593194417
+      ],
+      "qpos_rad": [
+        -0.012790967454746678,
+        0.006188889003093709,
+        0.01665204497521073,
+        0.012964477776213915,
+        0.024922807229430452,
+        0.021623618950973075
+      ]
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T1/seed_0000000009/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "sku": "S"
+  },
+  "12": {
+    "variant": "T1",
+    "seed": 12,
+    "count": 9,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 0,
+      "M": 0,
+      "S": 9
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 1.0716260978167818,
+      "entry_y_m": -0.005966075613760559,
+      "entry_yaw_rad": 0.004975939406255306,
+      "pallet_xy_m": [
+        -0.0023095237072593153,
+        0.0023778562422280825
+      ],
+      "qpos_rad": [
+        0.026805176571565476,
+        -0.018640776927614323,
+        -0.019242515374913546,
+        -0.00900664556424255,
+        -0.016167525204605643,
+        0.010226744566367081
+      ]
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T1/seed_0000000012/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "sku": "S"
+  },
+  "37": {
+    "variant": "T1",
+    "seed": 37,
+    "count": 6,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 0,
+      "M": 6,
+      "S": 0
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 0.9216642405633391,
+      "entry_y_m": 0.004183322337971734,
+      "entry_yaw_rad": 0.023920600340721868,
+      "pallet_xy_m": [
+        -0.0026134074196892875,
+        -0.001897913076425149
+      ],
+      "qpos_rad": [
+        0.009700123248148444,
+        -0.025860405826078653,
+        0.01216809882658313,
+        -0.010862267153146449,
+        -0.002994259547378565,
+        0.02883687200414841
+      ]
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T1/seed_0000000037/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "sku": "M"
+  },
+  "69": {
+    "variant": "T1",
+    "seed": 69,
+    "count": 5,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 0,
+      "M": 0,
+      "S": 5
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 1.035694741393943,
+      "entry_y_m": 0.0034357630048357495,
+      "entry_yaw_rad": 0.024711326882886964,
+      "pallet_xy_m": [
+        -0.0003755054122895345,
+        -0.0029492933725251387
+      ],
+      "qpos_rad": [
+        0.001611122149166734,
+        0.021897699527217977,
+        0.014085624768641183,
+        -0.0014049095955706303,
+        0.019001773717396857,
+        0.0026780865669342527
+      ]
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T1/seed_0000000069/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "sku": "S"
+  },
+  "77": {
+    "variant": "T1",
+    "seed": 77,
+    "count": 5,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 5,
+      "M": 0,
+      "S": 0
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 1.0582645800528336,
+      "entry_y_m": 0.0031040575748203444,
+      "entry_yaw_rad": 0.0124770047256329,
+      "pallet_xy_m": [
+        -0.0024551901600499207,
+        -0.0007582536434132137
+      ],
+      "qpos_rad": [
+        0.0030703173480189083,
+        -0.015366708182793707,
+        -0.009932807611324316,
+        -0.01087858813393306,
+        -0.006590759330090151,
+        0.01807804077854163
+      ]
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T1/seed_0000000077/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "sku": "L"
+  },
+  "116": {
+    "variant": "T1",
+    "seed": 116,
+    "count": 6,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 6,
+      "M": 0,
+      "S": 0
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 1.0003639062218632,
+      "entry_y_m": -0.0021968926282700295,
+      "entry_yaw_rad": -0.03860974770088103,
+      "pallet_xy_m": [
+        0.00028243226314865824,
+        -0.0011222722032849179
+      ],
+      "qpos_rad": [
+        0.022615326878199053,
+        0.027430689565945465,
+        0.027051433350092954,
+        0.00046109166796179726,
+        0.005899789032233739,
+        -0.011990209440744252
+      ]
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T1/seed_0000000116/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "sku": "L"
+  },
+  "155": {
+    "variant": "T1",
+    "seed": 155,
+    "count": 5,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 5,
+      "M": 0,
+      "S": 0
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 0.9648000941403003,
+      "entry_y_m": -0.0010972962755287146,
+      "entry_yaw_rad": 0.03330367038392547,
+      "pallet_xy_m": [
+        0.0021914081371535617,
+        -0.0008984158706564862
+      ],
+      "qpos_rad": [
+        0.019835221487665783,
+        -0.008286285527017004,
+        0.00861232849764687,
+        -0.015166173049658957,
+        0.013470032069977864,
+        -0.01733803336615696
+      ]
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T1/seed_0000000155/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "sku": "L"
+  },
+  "179": {
+    "variant": "T1",
+    "seed": 179,
+    "count": 12,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 12,
+      "M": 0,
+      "S": 0
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 1.0908565579693907,
+      "entry_y_m": -0.0008002265951913947,
+      "entry_yaw_rad": -0.05937417475170378,
+      "pallet_xy_m": [
+        0.0022698808660673152,
+        -0.0006446989461108303
+      ],
+      "qpos_rad": [
+        0.02642361334254694,
+        0.02766867523520375,
+        -0.0223035865644731,
+        0.014063126894316845,
+        -0.021488774715005658,
+        -0.01075877847277473
+      ]
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T1/seed_0000000179/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "sku": "L"
+  },
+  "242": {
+    "variant": "T1",
+    "seed": 242,
+    "count": 10,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 10,
+      "M": 0,
+      "S": 0
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 1.0653740993218284,
+      "entry_y_m": -0.0013122826708678028,
+      "entry_yaw_rad": -0.021611781411459696,
+      "pallet_xy_m": [
+        0.0008251657964737013,
+        0.0012249792656432636
+      ],
+      "qpos_rad": [
+        0.02230072848647062,
+        -0.004886111300362341,
+        -0.022510540132375485,
+        0.012181842376051202,
+        -0.01117966849325392,
+        -0.007861896237487231
+      ]
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T1/seed_0000000242/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "sku": "L"
+  },
+  "297": {
+    "variant": "T1",
+    "seed": 297,
+    "count": 6,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 0,
+      "M": 0,
+      "S": 6
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 1.0625402439835079,
+      "entry_y_m": -0.0033325619398058763,
+      "entry_yaw_rad": -0.04639487400243135,
+      "pallet_xy_m": [
+        1.4215098979595067e-05,
+        0.002458675105937832
+      ],
+      "qpos_rad": [
+        -0.013475838168100825,
+        -0.01198343857481722,
+        -0.011740498836026611,
+        -0.02145128998191606,
+        -0.02825481722955598,
+        0.023770468178457564
+      ]
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T1/seed_0000000297/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "sku": "S"
+  },
+  "318": {
+    "variant": "T1",
+    "seed": 318,
+    "count": 5,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 0,
+      "M": 0,
+      "S": 5
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 1.036044456521553,
+      "entry_y_m": 0.0006708120167146,
+      "entry_yaw_rad": 0.022719656343516956,
+      "pallet_xy_m": [
+        -5.794233799109394e-05,
+        0.001271324324766886
+      ],
+      "qpos_rad": [
+        0.015823758521616736,
+        0.027093295695893513,
+        -0.023788920774419374,
+        -0.002785153850149512,
+        0.003983636981201966,
+        0.028062093914280828
+      ]
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T1/seed_0000000318/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "sku": "S"
+  },
+  "386": {
+    "variant": "T1",
+    "seed": 386,
+    "count": 7,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 7,
+      "M": 0,
+      "S": 0
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 0.9367191762652106,
+      "entry_y_m": 0.0014848369371000692,
+      "entry_yaw_rad": -0.02414385388792345,
+      "pallet_xy_m": [
+        -0.0006886992802663501,
+        -0.0002076001262288716
+      ],
+      "qpos_rad": [
+        -0.007772285412798719,
+        0.016515916994062393,
+        0.01105756262598575,
+        0.025953089206447566,
+        0.002852478709014998,
+        0.015095804431893588
+      ]
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T1/seed_0000000386/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "sku": "L"
+  },
+  "393": {
+    "variant": "T1",
+    "seed": 393,
+    "count": 10,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 0,
+      "M": 0,
+      "S": 10
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 1.061735111109492,
+      "entry_y_m": 0.004894270480822692,
+      "entry_yaw_rad": -0.05264090299733718,
+      "pallet_xy_m": [
+        -0.0013794227540241855,
+        -0.0029463457061233034
+      ],
+      "qpos_rad": [
+        -0.013010822464870894,
+        0.018700424238562788,
+        -0.022779779758089966,
+        0.027847003637830145,
+        -0.004666522326810203,
+        0.005550691814709803
+      ]
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T1/seed_0000000393/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "sku": "S"
+  },
+  "423": {
+    "variant": "T1",
+    "seed": 423,
+    "count": 9,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 0,
+      "M": 0,
+      "S": 9
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 0.9817481446562064,
+      "entry_y_m": 0.00046483176029422316,
+      "entry_yaw_rad": 0.016492163779200666,
+      "pallet_xy_m": [
+        0.0025808895954596194,
+        -8.513439258442954e-05
+      ],
+      "qpos_rad": [
+        0.0028239681831494015,
+        0.02785048748695356,
+        0.0016791982155921342,
+        -0.0006614430929446878,
+        -0.007978027064326088,
+        0.013145419046688235
+      ]
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T1/seed_0000000423/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "sku": "S"
+  },
+  "437": {
+    "variant": "T1",
+    "seed": 437,
+    "count": 9,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 9,
+      "M": 0,
+      "S": 0
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 1.0856027809630806,
+      "entry_y_m": -0.0019561650815441813,
+      "entry_yaw_rad": -0.04478666394032052,
+      "pallet_xy_m": [
+        -0.0006353751992067311,
+        -0.001003600408151823
+      ],
+      "qpos_rad": [
+        0.01729731893849995,
+        -0.0055308246195572425,
+        0.025491194308590828,
+        -0.02318329670863673,
+        -0.007704252469772459,
+        0.011388465430323562
+      ]
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T1/seed_0000000437/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "sku": "L"
+  },
+  "560": {
+    "variant": "T1",
+    "seed": 560,
+    "count": 11,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 11,
+      "M": 0,
+      "S": 0
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 1.09820880355409,
+      "entry_y_m": -0.002079971312440294,
+      "entry_yaw_rad": -0.03568556007384367,
+      "pallet_xy_m": [
+        0.0005633151573511161,
+        0.0027285958447549486
+      ],
+      "qpos_rad": [
+        -0.029418343255596124,
+        0.00128818785363069,
+        -0.021201501664839924,
+        -0.019139663613691488,
+        0.003737898729464735,
+        0.00196576360960405
+      ]
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T1/seed_0000000560/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "sku": "L"
+  },
+  "604": {
+    "variant": "T1",
+    "seed": 604,
+    "count": 6,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 0,
+      "M": 6,
+      "S": 0
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 1.0850541360580017,
+      "entry_y_m": 0.002784349043646257,
+      "entry_yaw_rad": -0.014544826307085194,
+      "pallet_xy_m": [
+        -4.725176425944815e-05,
+        0.0029489324404958885
+      ],
+      "qpos_rad": [
+        -0.02960440508002055,
+        -0.029451860245480948,
+        -0.015118351974213256,
+        0.023241400926925726,
+        -0.01163839872504037,
+        0.0278303995320937
+      ]
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T1/seed_0000000604/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "sku": "M"
+  },
+  "627": {
+    "variant": "T1",
+    "seed": 627,
+    "count": 12,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 0,
+      "M": 0,
+      "S": 12
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 1.062824848434803,
+      "entry_y_m": -0.0014018900193024687,
+      "entry_yaw_rad": -0.04816666203926976,
+      "pallet_xy_m": [
+        0.0004343156067323638,
+        -0.002898808338104369
+      ],
+      "qpos_rad": [
+        0.0007612518226069037,
+        0.003447390443446184,
+        0.0062999544413563785,
+        -0.02961098788862879,
+        0.00015407128763705522,
+        0.004292978550426853
+      ]
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T1/seed_0000000627/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "sku": "S"
+  },
+  "650": {
+    "variant": "T1",
+    "seed": 650,
+    "count": 12,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 12,
+      "M": 0,
+      "S": 0
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 0.9680672717048621,
+      "entry_y_m": 0.00533061802116927,
+      "entry_yaw_rad": 0.029334012790075636,
+      "pallet_xy_m": [
+        0.00039180500361927226,
+        -0.0020985542249647784
+      ],
+      "qpos_rad": [
+        0.005244495970348435,
+        0.01642190700527242,
+        0.009233553469611827,
+        -0.01728552120679156,
+        0.006055411592743587,
+        0.012269475514314634
+      ]
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T1/seed_0000000650/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "sku": "L"
+  },
+  "673": {
+    "variant": "T1",
+    "seed": 673,
+    "count": 12,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 0,
+      "M": 12,
+      "S": 0
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 0.9081788634791526,
+      "entry_y_m": -0.0015215930659310054,
+      "entry_yaw_rad": -0.013927167514735099,
+      "pallet_xy_m": [
+        -0.0022083504413482097,
+        -0.0019906288725043773
+      ],
+      "qpos_rad": [
+        0.010580666622305397,
+        0.017577193741321682,
+        -0.02183036653670943,
+        -0.017235429319135957,
+        -0.026545785131286657,
+        0.0009202624929355446
+      ]
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T1/seed_0000000673/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "sku": "M"
+  },
+  "694": {
+    "variant": "T1",
+    "seed": 694,
+    "count": 12,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 0,
+      "M": 12,
+      "S": 0
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 1.0038883269182344,
+      "entry_y_m": 0.0028071838006759556,
+      "entry_yaw_rad": -0.022812001520788848,
+      "pallet_xy_m": [
+        0.0029160294592414406,
+        -0.0010265114529444883
+      ],
+      "qpos_rad": [
+        0.008627909685621993,
+        -0.010511648036089376,
+        -0.004589597051064834,
+        0.004432272791469995,
+        0.012488678417636255,
+        -0.028815359598794724
+      ]
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T1/seed_0000000694/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "sku": "M"
+  },
+  "717": {
+    "variant": "T1",
+    "seed": 717,
+    "count": 5,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 0,
+      "M": 0,
+      "S": 5
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 0.9916424182706677,
+      "entry_y_m": -0.004175465320101377,
+      "entry_yaw_rad": -0.001492941555003624,
+      "pallet_xy_m": [
+        0.0006426627250595784,
+        0.002718058575707745
+      ],
+      "qpos_rad": [
+        -0.0030986546629999147,
+        -0.02004590730826619,
+        0.013309020621944237,
+        0.004623963226394016,
+        0.016569028576605922,
+        -0.024480872558988963
+      ]
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T1/seed_0000000717/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "sku": "S"
+  },
+  "740": {
+    "variant": "T1",
+    "seed": 740,
+    "count": 6,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 6,
+      "M": 0,
+      "S": 0
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 0.9937355073126666,
+      "entry_y_m": -0.005223069889045255,
+      "entry_yaw_rad": 0.002289412880103328,
+      "pallet_xy_m": [
+        0.0020062633712648716,
+        -0.0011425707407910352
+      ],
+      "qpos_rad": [
+        0.014844651348095858,
+        -0.023454893618675244,
+        0.021210094514457177,
+        0.015137703455230939,
+        0.026621369150036954,
+        -0.006950714973768309
+      ]
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T1/seed_0000000740/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "sku": "L"
+  },
+  "761": {
+    "variant": "T1",
+    "seed": 761,
+    "count": 10,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 10,
+      "M": 0,
+      "S": 0
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 0.9821650084402077,
+      "entry_y_m": -0.0020912750815195724,
+      "entry_yaw_rad": -0.051407404230170275,
+      "pallet_xy_m": [
+        0.002250777078217828,
+        0.0007640218513096948
+      ],
+      "qpos_rad": [
+        -0.006534893498831601,
+        -0.006930410723676238,
+        0.013681239641711987,
+        -0.008195178040146429,
+        -0.003577040000535908,
+        -0.01680837474175815
+      ]
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T1/seed_0000000761/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "sku": "L"
+  },
+  "765": {
+    "variant": "T1",
+    "seed": 765,
+    "count": 12,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 0,
+      "M": 0,
+      "S": 12
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 1.0138899559594567,
+      "entry_y_m": -0.005738222416224648,
+      "entry_yaw_rad": -0.0433507926979452,
+      "pallet_xy_m": [
+        0.0012149426188128925,
+        -0.002925291693212554
+      ],
+      "qpos_rad": [
+        -0.016077571271657244,
+        0.014377635764364904,
+        0.01036321184539854,
+        0.013838724899972524,
+        0.02048730195730817,
+        0.010670314483990993
+      ]
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T1/seed_0000000765/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "sku": "S"
+  },
+  "782": {
+    "variant": "T1",
+    "seed": 782,
+    "count": 6,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 6,
+      "M": 0,
+      "S": 0
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 0.9385065094757634,
+      "entry_y_m": -0.005999302432425562,
+      "entry_yaw_rad": 0.030123393256442102,
+      "pallet_xy_m": [
+        -0.0014515226521263141,
+        -0.00041753434084061854
+      ],
+      "qpos_rad": [
+        -0.017600264488682835,
+        0.025026337383986796,
+        0.02067158575198228,
+        -0.015612960343706616,
+        -0.002644051304871626,
+        0.019466640977002042
+      ]
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T1/seed_0000000782/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "sku": "L"
+  },
+  "784": {
+    "variant": "T1",
+    "seed": 784,
+    "count": 12,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 0,
+      "M": 12,
+      "S": 0
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 0.9640798312454891,
+      "entry_y_m": -0.005965578390397998,
+      "entry_yaw_rad": -0.037989094522729666,
+      "pallet_xy_m": [
+        -0.0012433046529290144,
+        0.00029659772492606146
+      ],
+      "qpos_rad": [
+        -0.006298180452398158,
+        0.018218510902240588,
+        -0.01805169941849196,
+        -0.007190913385293055,
+        -0.012182440817423375,
+        0.0029614556767084965
+      ]
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T1/seed_0000000784/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "sku": "M"
+  },
+  "807": {
+    "variant": "T1",
+    "seed": 807,
+    "count": 9,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 0,
+      "M": 0,
+      "S": 9
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 1.079362705594183,
+      "entry_y_m": 0.001328475072278317,
+      "entry_yaw_rad": -0.024274169152849183,
+      "pallet_xy_m": [
+        0.00012311223523284523,
+        0.001546285680703789
+      ],
+      "qpos_rad": [
+        0.021436330530725287,
+        -0.004213281107841898,
+        0.017598573610004012,
+        0.0010901433614068715,
+        0.02917121872434654,
+        0.015208520033911675
+      ]
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T1/seed_0000000807/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "sku": "S"
+  },
+  "856": {
+    "variant": "T1",
+    "seed": 856,
+    "count": 8,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 0,
+      "M": 8,
+      "S": 0
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 1.0259926917950852,
+      "entry_y_m": -0.00018265081832990245,
+      "entry_yaw_rad": 0.04193156172174156,
+      "pallet_xy_m": [
+        0.0005470805284509212,
+        -0.0018745858185351062
+      ],
+      "qpos_rad": [
+        -0.023149517130488944,
+        -0.004577180866768959,
+        0.021348441697561324,
+        0.015778005178936176,
+        0.022613849428943913,
+        0.002698462183385396
+      ]
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T1/seed_0000000856/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "sku": "M"
+  },
+  "1101": {
+    "variant": "T1",
+    "seed": 1101,
+    "count": 6,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 0,
+      "M": 0,
+      "S": 6
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 1.0006076190621656,
+      "entry_y_m": 0.0020009450447863817,
+      "entry_yaw_rad": 0.01958228762314533,
+      "pallet_xy_m": [
+        0.002149816918546061,
+        0.0023680636560226348
+      ],
+      "qpos_rad": [
+        -0.02574211375450142,
+        0.018897485865246526,
+        0.023735699727319468,
+        -0.0014063569284955037,
+        0.003212287203318974,
+        0.012119536700010689
+      ]
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T1/seed_0000001101/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "sku": "S"
+  },
+  "1345": {
+    "variant": "T1",
+    "seed": 1345,
+    "count": 10,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 0,
+      "M": 10,
+      "S": 0
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 1.0728573594924136,
+      "entry_y_m": -0.0014789604855582235,
+      "entry_yaw_rad": -0.016241868445815745,
+      "pallet_xy_m": [
+        -0.0012290615562426817,
+        -0.0006617468393825578
+      ],
+      "qpos_rad": [
+        0.016149533799092855,
+        -0.0022854010495524622,
+        0.007275502802731988,
+        0.010852472482317153,
+        0.011310928943576902,
+        0.0008706524421710597
+      ]
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T1/seed_0000001345/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "sku": "M"
+  },
+  "1804": {
+    "variant": "T1",
+    "seed": 1804,
+    "count": 12,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 0,
+      "M": 12,
+      "S": 0
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 0.9589606847061245,
+      "entry_y_m": -0.005165803221257544,
+      "entry_yaw_rad": -0.003703440218012853,
+      "pallet_xy_m": [
+        -0.00030901318877136217,
+        0.0022275137148240493
+      ],
+      "qpos_rad": [
+        -0.015486721136906455,
+        -0.00354169963227886,
+        0.011612448560020909,
+        -0.0008317692938080122,
+        0.003959700329394002,
+        0.021005520906887495
+      ]
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T1/seed_0000001804/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "sku": "M"
+  },
+  "1926": {
+    "variant": "T1",
+    "seed": 1926,
+    "count": 9,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 0,
+      "M": 0,
+      "S": 9
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 0.997683174691875,
+      "entry_y_m": 0.0008730942489779273,
+      "entry_yaw_rad": -0.015519759870132058,
+      "pallet_xy_m": [
+        0.00268182459804056,
+        0.0011666717623031843
+      ],
+      "qpos_rad": [
+        -0.02844568911699816,
+        -0.0035275419170391203,
+        -0.0024446432977431043,
+        -0.009617910104654893,
+        -0.003978883168217321,
+        0.01842133997153523
+      ]
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T1/seed_0000001926/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "sku": "S"
+  },
+  "2156": {
+    "variant": "T1",
+    "seed": 2156,
+    "count": 7,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 7,
+      "M": 0,
+      "S": 0
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 1.0951708231167572,
+      "entry_y_m": 0.003679101115192363,
+      "entry_yaw_rad": -0.010447477560213747,
+      "pallet_xy_m": [
+        0.00013526915477080634,
+        -0.002846409739969083
+      ],
+      "qpos_rad": [
+        0.008286694168028429,
+        7.023484573956754e-05,
+        0.021886854774917218,
+        -0.02203951335042148,
+        -0.029172748855439242,
+        -0.014659493298309697
+      ]
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T1/seed_0000002156/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "sku": "L"
+  },
+  "2489": {
+    "variant": "T1",
+    "seed": 2489,
+    "count": 5,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 5,
+      "M": 0,
+      "S": 0
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 0.905750220197213,
+      "entry_y_m": -0.005946324483402849,
+      "entry_yaw_rad": 0.009820291438703194,
+      "pallet_xy_m": [
+        0.001523236117187114,
+        2.234998127927275e-05
+      ],
+      "qpos_rad": [
+        0.020731396700296327,
+        -0.023610817872226762,
+        -0.015736804407703007,
+        0.018905795956248063,
+        -0.004481917080267246,
+        0.022018605433068987
+      ]
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T1/seed_0000002489/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "sku": "L"
+  },
+  "4208": {
+    "variant": "T1",
+    "seed": 4208,
+    "count": 12,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 12,
+      "M": 0,
+      "S": 0
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 1.0567301728490417,
+      "entry_y_m": -0.0054608938176601935,
+      "entry_yaw_rad": 0.027826113634519395,
+      "pallet_xy_m": [
+        -0.000859718398221044,
+        0.0005235773121404054
+      ],
+      "qpos_rad": [
+        -0.010041293293846863,
+        0.0061849491088259365,
+        -0.024683503135288883,
+        -0.007045556087659017,
+        -0.021042395892219082,
+        0.007194371864804594
+      ]
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T1/seed_0000004208/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "sku": "L"
+  },
+  "5449": {
+    "variant": "T1",
+    "seed": 5449,
+    "count": 5,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 0,
+      "M": 5,
+      "S": 0
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 0.944601133989192,
+      "entry_y_m": -0.0030061951614701174,
+      "entry_yaw_rad": -0.009361031646172989,
+      "pallet_xy_m": [
+        -0.0008812987510062871,
+        -0.00027679057588911576
+      ],
+      "qpos_rad": [
+        0.007456829892948838,
+        0.0037319475269634445,
+        0.016167131535918103,
+        -0.007456147223605505,
+        -0.019037405580970924,
+        0.027030556061998057
+      ]
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T1/seed_0000005449/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "sku": "M"
+  },
+  "5986": {
+    "variant": "T1",
+    "seed": 5986,
+    "count": 8,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 0,
+      "M": 8,
+      "S": 0
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 0.9910684596973519,
+      "entry_y_m": 0.005509524329194203,
+      "entry_yaw_rad": 0.048344160544769504,
+      "pallet_xy_m": [
+        0.0001919434997985762,
+        0.0016283979646828364
+      ],
+      "qpos_rad": [
+        -0.02554403578024514,
+        -0.006194129153793609,
+        0.01378677227396826,
+        0.0008868095807297825,
+        -0.0050880049990804956,
+        -0.023488139952869865
+      ]
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T1/seed_0000005986/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "sku": "M"
+  },
+  "6459": {
+    "variant": "T1",
+    "seed": 6459,
+    "count": 6,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 0,
+      "M": 0,
+      "S": 6
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 1.031839084894167,
+      "entry_y_m": 0.00048591560849405545,
+      "entry_yaw_rad": 0.00833373410234374,
+      "pallet_xy_m": [
+        -9.716402400218507e-05,
+        -0.0014572296793507551
+      ],
+      "qpos_rad": [
+        0.02920122595456639,
+        0.01424211210490816,
+        0.019250739304095238,
+        0.024765577004162945,
+        0.016617029151268635,
+        -0.015164830976086603
+      ]
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T1/seed_0000006459/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "sku": "S"
+  },
+  "7489": {
+    "variant": "T1",
+    "seed": 7489,
+    "count": 10,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 0,
+      "M": 10,
+      "S": 0
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 0.9626619708931564,
+      "entry_y_m": -0.00010084903366494938,
+      "entry_yaw_rad": -0.0006896035718918225,
+      "pallet_xy_m": [
+        0.002342245786086586,
+        0.0004129406104541426
+      ],
+      "qpos_rad": [
+        0.008216931055700767,
+        -0.022552492512136594,
+        -0.02907622911289683,
+        -0.023951113544765222,
+        0.023179065339566318,
+        0.011269716386266705
+      ]
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T1/seed_0000007489/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "sku": "M"
+  },
+  "7915": {
+    "variant": "T1",
+    "seed": 7915,
+    "count": 10,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 0,
+      "M": 10,
+      "S": 0
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 0.9785575044299704,
+      "entry_y_m": 0.005535924788554476,
+      "entry_yaw_rad": 0.040660088347858614,
+      "pallet_xy_m": [
+        -0.001570384772077053,
+        -0.0013219406331949964
+      ],
+      "qpos_rad": [
+        0.0029064741008037187,
+        -0.0100338367172308,
+        0.01857263171876187,
+        0.005100534287651247,
+        -0.013458363969869987,
+        0.029524883381956468
+      ]
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T1/seed_0000007915/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "sku": "M"
+  },
+  "9827": {
+    "variant": "T1",
+    "seed": 9827,
+    "count": 9,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 9,
+      "M": 0,
+      "S": 0
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 1.0427057970483096,
+      "entry_y_m": 0.0037255310896698104,
+      "entry_yaw_rad": -0.050856593470707555,
+      "pallet_xy_m": [
+        -0.0014303691898922067,
+        -0.0008389339978577734
+      ],
+      "qpos_rad": [
+        -0.024129530818579957,
+        0.019899840746259508,
+        -0.019452527318003163,
+        -0.006260790001179968,
+        0.0258027583928363,
+        -0.024041163196327882
+      ]
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T1/seed_0000009827/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "sku": "L"
+  },
+  "9969": {
+    "variant": "T1",
+    "seed": 9969,
+    "count": 10,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 0,
+      "M": 0,
+      "S": 10
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 1.048827447809165,
+      "entry_y_m": 0.0038064187922514734,
+      "entry_yaw_rad": 0.05622944109566222,
+      "pallet_xy_m": [
+        -0.002074737214872114,
+        4.600878634982179e-05
+      ],
+      "qpos_rad": [
+        -0.02272071017119318,
+        0.012040917646798474,
+        -0.002462644899455805,
+        -0.009164680905704995,
+        0.01401885451224897,
+        0.01198898737307575
+      ]
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T1/seed_0000009969/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "sku": "S"
+  },
+  "9974": {
+    "variant": "T1",
+    "seed": 9974,
+    "count": 11,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 11,
+      "M": 0,
+      "S": 0
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 0.9844576903428498,
+      "entry_y_m": -0.0014797157883282277,
+      "entry_yaw_rad": 0.03866338259990161,
+      "pallet_xy_m": [
+        -0.000793027060376237,
+        0.002347600967494979
+      ],
+      "qpos_rad": [
+        0.011651370126402778,
+        -0.0022140436738385012,
+        0.025931059863202308,
+        -0.010419576253423882,
+        0.01161922447019776,
+        -0.004871327064525206
+      ]
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T1/seed_0000009974/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "sku": "L"
+  },
+  "9975": {
+    "variant": "T1",
+    "seed": 9975,
+    "count": 12,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 0,
+      "M": 0,
+      "S": 12
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 1.0740158832714601,
+      "entry_y_m": 0.003979077470410793,
+      "entry_yaw_rad": -0.04690757661540638,
+      "pallet_xy_m": [
+        0.0009188180418971707,
+        -0.0022879383958942473
+      ],
+      "qpos_rad": [
+        -0.008129537014211576,
+        0.009647256142000633,
+        -0.028958403246039866,
+        0.025394703491176444,
+        -0.021421849046391127,
+        0.02096958141110735
+      ]
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T1/seed_0000009975/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "sku": "S"
+  },
+  "9976": {
+    "variant": "T1",
+    "seed": 9976,
+    "count": 12,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 0,
+      "M": 12,
+      "S": 0
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 1.0465649857989112,
+      "entry_y_m": 0.005023826861480845,
+      "entry_yaw_rad": 0.04695646470434307,
+      "pallet_xy_m": [
+        0.0007399238077556995,
+        0.0022316266834271972
+      ],
+      "qpos_rad": [
+        -0.022837987062576837,
+        0.02990649125399822,
+        -0.0023869629196874957,
+        0.006434051210877555,
+        -0.02820007689363796,
+        -0.005792337705858939
+      ]
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T1/seed_0000009976/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "sku": "M"
+  },
+  "9980": {
+    "variant": "T1",
+    "seed": 9980,
+    "count": 5,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 5,
+      "M": 0,
+      "S": 0
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 1.0152548401499348,
+      "entry_y_m": -0.0029717618278882556,
+      "entry_yaw_rad": 0.03580115211324851,
+      "pallet_xy_m": [
+        -0.0012103837600880001,
+        -0.0025065249943850036
+      ],
+      "qpos_rad": [
+        0.0028822049045430995,
+        0.012213013220282565,
+        -0.024930595068767433,
+        0.01398194834015827,
+        0.025642450803253752,
+        0.026733728517133765
+      ]
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T1/seed_0000009980/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "sku": "L"
+  },
+  "9981": {
+    "variant": "T1",
+    "seed": 9981,
+    "count": 6,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 0,
+      "M": 0,
+      "S": 6
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 0.9062430159661408,
+      "entry_y_m": 0.005824009958326333,
+      "entry_yaw_rad": -0.03910299494044224,
+      "pallet_xy_m": [
+        0.0007578822959265507,
+        0.0023691005816259695
+      ],
+      "qpos_rad": [
+        0.01527888828734459,
+        -0.0036159512241054903,
+        0.013029275858200698,
+        0.006155786530252894,
+        -0.002294756534312062,
+        -0.01452939210444639
+      ]
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T1/seed_0000009981/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "sku": "S"
+  },
+  "9983": {
+    "variant": "T1",
+    "seed": 9983,
+    "count": 7,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 7,
+      "M": 0,
+      "S": 0
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 0.988004966727265,
+      "entry_y_m": 0.003123945827311644,
+      "entry_yaw_rad": -0.05813159050331941,
+      "pallet_xy_m": [
+        -0.000920790138920621,
+        -0.0020155552326232523
+      ],
+      "qpos_rad": [
+        0.0081389799343385,
+        0.009595808935692264,
+        -0.023606028473831364,
+        0.02999937662821795,
+        0.006260657388804047,
+        -0.02429370689168229
+      ]
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T1/seed_0000009983/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "sku": "L"
+  },
+  "9987": {
+    "variant": "T1",
+    "seed": 9987,
+    "count": 12,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 0,
+      "M": 0,
+      "S": 12
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 0.9348040013487208,
+      "entry_y_m": -0.0048800769071626355,
+      "entry_yaw_rad": -0.054530748951900576,
+      "pallet_xy_m": [
+        0.0018470184876037046,
+        0.0029291224483907275
+      ],
+      "qpos_rad": [
+        0.00841082673705821,
+        -0.024763399676440093,
+        0.029936056732846335,
+        0.0071297257867678765,
+        -0.0006935291277358029,
+        0.01189633489543785
+      ]
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T1/seed_0000009987/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "sku": "S"
+  },
+  "9988": {
+    "variant": "T1",
+    "seed": 9988,
+    "count": 6,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 0,
+      "M": 6,
+      "S": 0
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 1.018397026804094,
+      "entry_y_m": 0.0016153535380322463,
+      "entry_yaw_rad": 0.04293848827952575,
+      "pallet_xy_m": [
+        -0.002816166377602949,
+        -0.0023080722155481336
+      ],
+      "qpos_rad": [
+        -0.011941822682378925,
+        -0.025568109362787767,
+        -0.01978020682580331,
+        0.016788573849137033,
+        0.0054529503920963465,
+        -0.018064609516780322
+      ]
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T1/seed_0000009988/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "sku": "M"
+  }
+}

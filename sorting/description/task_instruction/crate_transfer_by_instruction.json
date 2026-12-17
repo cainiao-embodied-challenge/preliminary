@@ -1,0 +1,12 @@
+{
+    "full_description": "Two identical partition-less crates stand lengthwise on the table at x=+/-0.35, spaced apart with a wide open strip between them. The target is fixed: the left crate holds exactly 1 red can (plus 3 other differently coloured goods) and the right crate starts empty; the single red can is moved from the left crate to the right crate via a table relay at the midline (left arm places it at the centre, right arm picks it up into the right crate), while the other 3 goods stay in place. The target colour and count are fixed, not arbitrary.",
+    "schema": "{A} notifies the colour group to transfer",
+    "preference": "num of words should not exceed 15",
+    "seen": [
+        "Move {A} from the left crate to the right crate."
+    ],
+    "unseen": [
+        "Transfer {A} across into the right crate.",
+        "Carry {A} over and put them into the right crate."
+    ]
+}

@@ -1,0 +1,21 @@
+# LeRobot PI05 inference adapter configuration.
+# Values can be overridden via setup_policy_server.py --overrides key=value.
+policy_name: Lerobot_Pi05
+protocol: ws
+host: localhost
+bench_name: null
+task_name: null
+env_cfg_type: null
+seed: null
+eval_batch: true
+
+# Model / inference configuration
+action_type: joint
+model_path: null
+dtype: auto
+action_chunk_steps: 0
+norm_stats: null
+tokenizer_path: null
+cameras: null
+device: auto
+port: 6000
