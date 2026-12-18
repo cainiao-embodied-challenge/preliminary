@@ -46,6 +46,7 @@ class Pi05Core:
         self.device = device
         self.physical_device = physical_device or device
         self.n_exec = int(n_exec)
+        self._base_n_exec = self.n_exec
         self.n_samples = int(n_samples)
         self.cameras = tuple(cameras)
         if not 1 <= self.n_samples <= 64:
@@ -119,6 +120,10 @@ class Pi05Core:
         # float32(3.142) rounds above 3.142, so clip one ulp inside the limit.
         self._lo = np.nextafter(limits[:, 0].astype(np.float32), np.float32(-np.inf))
         self._hi = np.nextafter(limits[:, 1].astype(np.float32), np.float32(np.inf))
+        requested = spec.get('n_exec', self._base_n_exec)
+        if type(requested) is not int or not 1 <= requested <= self.chunk_size:
+            raise ValueError(f'n_exec must be an integer in 1..{self.chunk_size}, got {requested!r}')
+        self.n_exec = requested
         self.spec = {k: v for k, v in spec.items() if k != 'qlimits'}
         self.torch_seed = TORCH_SEED_BASE + int(spec['seed'])
         torch.manual_seed(self.torch_seed)
