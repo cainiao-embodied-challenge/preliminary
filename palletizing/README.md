@@ -4,11 +4,11 @@ UR5 单臂 + 吸盘抓手的纸箱**码垛 / 拆垛**仿真环境（`palletizing
 
 - **来源**：RoboTwin `main` HEAD `ea8b211`（上游已跟踪文件无改动；本包为本地 v3 扩展的抽取）。
 - **范围**：核心仿真（A）+ 采集/交付（B）+ LeRobot v3.0 转换 + **评测计分标准与评测脚本（C，见 §9/§10）**。模型权重不随包发布；C 部分代码以源仓修复后的最终版为准（同步状态见 §11）。
-- **相机配置（重要）**：**本包提供的标准采集数据 = 无深度（no-depth）+ 3 路 RGB 相机——`head`（基座上方）/ `wrist`（左腕）/ `overview`（总览/第三视角），640×480 @ 10Hz，不含任何深度**。released π0.5 模型的训练数据即按此模态采集；采集须用 `--no-depth --overview`（§5.1），评测与模型 demo 的 `get_obs` 必须 `include_overview=True`。脚本的历史默认（head/wrist 两路 + depth、无 overview）仅为向后兼容，**不是本包交付/模型所用模态**。
+- **相机配置（重要）**：**本包提供的标准采集数据 = 无深度（no-depth）+ 3 路 RGB 相机——`head`（基座上方）/ `wrist`（左腕）/ `overview`（总览/第三视角），640×480 @ 10Hz，不含任何深度**。released π0.5 模型的训练数据即按此模态采集；采集须用 `--no-depth --overview`（§5.1），评测与模型 demo 的 `get_obs` 必须 `include_overview=True`。
 - **路径**：全包代码/配置**不含任何机器特定绝对路径**，统一以包根为基准的相对路径定位（见 §3）。
 - **任务变种**：T1 取箱码垛 / T2 分拣码垛（双缓冲）/ T3 拆规则垛 / T4 拆混合垛。
 - **纸箱规格**：S(200×170×170mm, 0.12kg) / M(244×219×165mm, 0.18kg) / L(416×365×324mm, 0.6kg)。
-- **数据模态（本包标准）**：**提供的采集数据为无深度 + 3 路 RGB（head/wrist/overview）**，采集与转换均用 `--no-depth --overview`。脚本保留历史默认作向后兼容开关：`--no-depth` 关闭深度（RGB-only native）、`--overview` 开启总览相机（native `cam_third_view`）；不加这两个开关时退回历史模态（head/wrist + depth、无 overview），**非本包标准交付**（详见 §5.1、§7.2）。
+- **数据模态（本包标准）**：**提供的采集数据为无深度 + 3 路 RGB（head/wrist/overview）**，采集与转换均用 `--no-depth --overview`。其中：`--no-depth` 关闭深度（RGB-only native）、`--overview` 开启总览相机（native `cam_third_view`）
 
 ---
 
@@ -16,7 +16,7 @@ UR5 单臂 + 吸盘抓手的纸箱**码垛 / 拆垛**仿真环境（`palletizing
 
 ```
 palletizing/
-├── palletizing_readme.md          # 本文件
+├── README.md                      # 本文件
 ├── eval_pallet_v3.py              # ★bridge 评测入口(单场景 rollout + 计分 + 复现闸;见 §10.2)
 ├── pallet_v3_scoring.py           # ★计分模块(过程分/任务分/综合分;no-early-stop/settle;见 §9)
 ├── envs/
@@ -105,10 +105,10 @@ palletizing/
 │   └── recollect_seeds/T{1,2,3,4}.txt  # 补采 seed 清单
 └── data/
     ├── decode_image_bit.py        # 图像编解码(pkl2hdf5 依赖,无 __init__,命名空间包)
-    └── palletizing_v3*/           # 采集/交付数据(运行产生;见 §5)
+    └── <task_name>/<variant>/     # 采集/交付数据(运行产生;见 §5)
 ```
 
-> 采集产生的数据默认写到运行根目录下的 `data/<task_name>/<variant>/`（见 §5），不在本包内预置。
+> 采集产生的数据默认写到运行根目录下的 `data/<task_name>/<variant>/`（见 §5）。
 
 ---
 
@@ -141,21 +141,9 @@ palletizing/
 
 ---
 
-## 3. 有意偏离与路径相对化（务必知悉）
+## 3. 路径相对化
 
-### 3.1 两个 `__init__.py` 精简
-
-本包除以下 **两个 `__init__.py`** 与 §3.2 的路径改写外，所有文件与源仓库**字节级一致**。这两个 init 被**有意精简**，否则独立子集无法 import：
-
-| 文件 | 上游原内容 | 本包改为 | 原因 |
-|---|---|---|---|
-| `envs/__init__.py` | `from .utils import *` + `from ._GLOBAL_CONFIGS import *` | 仅注释（最小包标记） | 上游会拖入 objaverse 资产目录与 SAPIEN bootstrap，v3 完全不用 |
-| `envs/utils/__init__.py` | star-import `action/create_actor/rand_create_cluttered_actor/...` | 仅注释（最小包标记） | `rand_create_cluttered_actor` 在**模块加载时**读 `assets/objects/objaverse/list.json`（未包含），会 `FileNotFoundError` |
-
-- v3 环境（`envs/palletizing_v3/`）**零引用** `envs.utils` / `envs._GLOBAL_CONFIGS`，自身完全自洽。
-- 采集脚本通过**合成私有包**加载 `pkl2hdf5`（见 `collect_pallet_v3.py` 的 `_writer_module()`），**不经过** `envs/utils/__init__.py`，因此精简不影响采集。
-- 若日后要并入完整 RoboTwin 仓库运行，可恢复上游原版 `__init__.py`（届时 objaverse 资产齐全）。
-
+本包所有文件都采用相对路径
 
 ---
 
@@ -166,8 +154,7 @@ palletizing/
 - **仿真 / 采集 / 演示 / native 分片合并**：`RoboTwin_py310`（Python 3.10），关键包：
   `sapien`、`mplib`、`transforms3d`、`numpy`、`h5py`、`pyyaml`、`Pillow`、`flask`、`opencv-python`(cv2)、`open3d`
 - **native → LeRobot v3.0 转换**（仅 `convert_pallet_v3_lerobot.py`）：`lerobot-py312`（Python 3.12），关键包：
-  官方 `lerobot` SDK（须写出 **v3.0**，即 `CODEBASE_VERSION == 'v3.0'`）、`datasets`、`av`、`h5py`、`numpy`、`opencv-python`。
-  转换脚本**硬性拒绝**非 3.12 / 非 lerobot 环境，并校验 SDK 的 `CODEBASE_VERSION` 必须为 `v3.0`，否则不产出任何数据（详见 §7）。
+  本包版本：lerobot为0.7.1，transformers：5.22.2。官方 `lerobot` SDK（须写出 **v3.0**，即 `CODEBASE_VERSION == 'v3.0'`）、`datasets`、`av`、`h5py`、`numpy`、`opencv-python`。转换脚本**硬性拒绝**非 3.12 / 非 lerobot 环境，并校验 SDK 的 `CODEBASE_VERSION` 必须为 `v3.0`，否则不产出任何数据（详见 §7）。
 - **系统**：`ffmpeg`（面板总览 MP4 录制用；采集视频走 cv2，不强依赖 ffmpeg）
 - **渲染**：headless 服务器需 Vulkan/EGL ICD。`demo/palletizing_v3/runtime.py` 的 `prepare()` 在系统存在 `*radeon*.json` ICD 时保留系统 AMD/Mesa ICD；仅在 NVIDIA/AMD ICD 都缺失时才回退到 sapien 自带的 `nvidia_icd.json` 与 `10_nvidia.json`。
 - **GPU**：专家演示与采集为 CPU + 物理仿真，**不需要 GPU**（渲染走 Vulkan，可在 headless 跑）；LeRobot 转换亦为离线 CPU 处理，不需要 GPU。
@@ -326,7 +313,7 @@ $PY scripts/pallet_demo_v3.py --task T1 --seed 0 --no-render
 cd palletizing/
 PY=/path/to/RoboTwin_py310/bin/python
 
-# 前台起面板(默认端口 8784,选一个空闲端口)
+# 前台起面板
 $PY scripts/pallet_demo_v3.py --panel --port 8785
 
 # 后台起(输出 PID 与日志路径,日志在 result/palletizing_v3/)
@@ -340,6 +327,7 @@ $PY scripts/pallet_demo_v3.py --panel --port 8785 --background
   - 三路相机：全景 / Wrist（左腕）/ Head（基座上方）；
   - 开始 / 暂停 / **单步**（推进一个 60Hz tick）/ 调速（0.25×–4×）；
   - 勾选「视频录制（总览）」后开始演示，录 640×480/10fps H.264 MP4，结束可下载；
+  - chunksize设置；
   - 面板内采集（勾选采集选项，底层调 `collect_pallet_v3`）。
 - `--background` 必须配 `--panel`；启动打印 `{pid, port, log}`，并写 `result/palletizing_v3/panel-<port>-<uuid>.json`。
 - 面板**不热加载**服务端代码：改了 `server.py` 等需重启面板进程。
