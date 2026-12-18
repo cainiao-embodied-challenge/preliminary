@@ -557,18 +557,3 @@ $PY scripts/demo_pallet_v3_model.py --port 8790 --device cuda:1 \
 demo 与评测脚本行为一致：无早停、只以 max-time/完成停止、终态计分并输出 §9.6 明细。**场景约定（§9.7）**：面板箱数**默认留空 = count=None 官方流**（与训练 / 固定 specs / 提交评测一致，reset 不传 count 即可）；仅手动填箱数（count=N，探索用）会跳到不同 jitter 流，成绩对比须同约定。
 
 ---
-
-## 11. 同步状态与未包含
-
-**已就绪（与源仓字节级一致，除 §3 有意偏离与下述指纹重烤）**：
-- **A 核心仿真**（`envs/palletizing_v3`、`env_cfg/palletizing_v3`、`assets/embodiments/ur5-wsg`、`envs/utils` 采集子集）——**冻结**，评测不改环境。
-- **B 采集/交付/转换**（`collect_pallet_v3.py`、`export_pallet_v3_native.py`、`merge_pallet_v3_shard.py`、`convert_pallet_v3_lerobot.py`、`make_pallet_v3_eval_seeds.py`、`run_pallet_v3_batch.py`）。
-- **C 评测/模型推理链（已同步源仓修复后最终版）**：根级 `eval_pallet_v3.py`、`pallet_v3_scoring.py` + `eval_cfg/pallet_v3_scoring.yaml`；`scripts/eval_policy_pallet.py`、`eval_submission.py`、`eval_policy.sh`、`eval_submission.sh`、`run_pallet_v3_eval.py`、`demo_pallet_v3_model.py`、`smoke_pallet_v3_bridge.py`；`policies/`（core/worker/bridge/wire）；`XPolicyLab`（`Lerobot_Pi05` 适配器 + `client_server`）。已含 no-early-stop、qlimits 物理截断、`include_overview` 三相机对齐、等权聚合与逐箱明细。
-- **demo 面板**（`demo/palletizing_v3`）：专家 + 模型双驱动、计分包装、与评测同停止规则；**箱数默认留空 = 按种子随机（count=None 官方流，§9.7）**，手动填箱数会改变 jitter 流，仅作探索。
-- **官方固定场景** `seeds/`（`provenance.json`、`T*_specs.json`、`T*_seed.txt`，每 T 5 seed，见 §10.1）。
-
-**有意保留的目标仓差异（勿用源仓值覆盖）**：`seeds/provenance.json`、`seeds/T*_specs.json` 的 `expected_source_sha256` 与 `scripts/README_eval_submission.md` 的 `source_fingerprint` 已按本包相对化环境**重烤**为 `978c5336…`（源仓为 `e91b2a3a…`）。环境代码本身字节级一致，仅 §3 的两个 init 精简与 `curobo.yml` 路径相对化。
-
-> C 链代码已同步并通过包内 `py_compile` 与计分配置加载校验；端到端模型评测仍需权重 + GPU + `lerobot-py312`（不随包发布），用法见 §10。
-
-**不随包发布**：模型权重（checkpoint）、训练数据集（`lerobot_data/`）、评测结果（`eval_result/`、`result/`）。
