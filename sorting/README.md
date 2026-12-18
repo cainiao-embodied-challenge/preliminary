@@ -111,8 +111,9 @@ python scripts/collect_data.py shelf_seed_by_color shelf_seed_by_color_cam
   shelf_pick_by_instruction 1800 步、crate_transfer_by_instruction 2000 步。
 - 评测成功判定(`check_success()`)为**目标区位置判定**: 需搬运货物落在目标箱体/货架槽位/
   垫片的目标区域内且高度贴近支撑面, 未参与搬运的货物保持在初始位置, 双臂夹爪张开不夹带货物;
-  货物就位后不再撤销。shelf_seed_by_color 额外细分穿模判定(货-货互穿严格一票否决,
-  货-垫片软接触按压深阈值判定)。判定细节见各场景 `envs/<task>.py`。
+  货物就位后不再撤销。四个任务统一执行穿模判定(货-货互穿严格一票否决、货-硬静态物穿透
+  一票否决); shelf_seed_by_color 额外允许货-垫片软接触按压, 阈值为 8mm(垫片厚度 4mm +
+  通用基线 4mm)。判定细节见各场景 `envs/<task>.py`。
 
 ## 机械臂
 aloha-agilex 双臂(aloha 6 自由度臂 + 夹爪, agilex 升降底盘), URDF/网格位于
