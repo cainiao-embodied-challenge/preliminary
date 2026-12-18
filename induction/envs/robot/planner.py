@@ -2,10 +2,13 @@ import mplib.planner
 import mplib
 import numpy as np
 import pdb
+import os
+import math
 import traceback
 import numpy as np
 import toppra as ta
 from mplib.sapien_utils import SapienPlanner, SapienPlanningWorld
+from sapien.physx import PhysxRigidStaticComponent
 import transforms3d as t3d
 import envs._GLOBAL_CONFIGS as CONFIGS
 
@@ -270,10 +273,9 @@ try:
             result_q = t3d.quaternions.mat2quat(wRb.T @ wRt)
             return result_p, result_q
     
-except Exception as e:
-    print('[planner.py]: Something wrong happened when importing CuroboPlanner! Please check if Curobo is installed correctly. If the problem still exists, you can install Curobo from https://github.com/NVlabs/curobo manually.')
-    print('Exception traceback:')
-    traceback.print_exc()
+except Exception:
+    # CuRobo is optional; MPLib is the fallback backend on AMD/ROCm.
+    CuroboPlanner = None
 
 
 # ********************** MplibPlanner **********************
@@ -308,6 +310,15 @@ class MplibPlanner:
         else:
             planning_world = SapienPlanningWorld(scene, [robot_entity])
             self.planner = SapienPlanner(planning_world, move_group)
+
+        vel_raw = os.environ.get("ROBOTWIN_MPLIB_VEL_LIMIT")
+        acc_raw = os.environ.get("ROBOTWIN_MPLIB_ACC_LIMIT")
+        if vel_raw is not None or acc_raw is not None:
+            n_move = len(self.planner.move_group_joint_indices)
+            if vel_raw is not None:
+                self.planner.joint_vel_limits = np.full(n_move, float(vel_raw), dtype=float)
+            if acc_raw is not None:
+                self.planner.joint_acc_limits = np.full(n_move, float(acc_raw), dtype=float)
 
         self.planner_type = planner_type
         self.plan_step_lim = 2500
@@ -432,3 +443,299 @@ class MplibPlanner:
         res["per_step"] = per_step  # dis per step
         res["result"] = vals
         return res
+
+# ********************** MplibWrapperPlanner **********************
+
+# A wrapper that mimics CuroboPlanner interface but uses mplib internally
+
+class MplibWrapperPlanner(MplibPlanner):
+    """
+    A wrapper planner that mimics CuroboPlanner interface but uses mplib internally.
+    This allows using mplib with the same interface as CuroboPlanner.
+    """
+    def __init__(
+        self,
+        robot_origion_pose,
+        active_joints_name,
+        all_joints,
+        urdf_path=None,
+        srdf_path=None,
+        move_group=None,
+        robot_entity=None,
+        planner_type="mplib_RRT",
+        scene=None,
+        use_cartesian=False,
+        collision_mode=None,
+    ):
+        super().__init__(urdf_path, srdf_path, move_group, robot_origion_pose, robot_entity, planner_type, scene)
+        ta.setup_logging("CRITICAL")  # hide logging
+
+        self.active_joints_name = active_joints_name
+        self.all_joints = all_joints
+        self.scene_for_planning = scene
+        self.robot_for_planning = robot_entity
+        self.use_cartesian = bool(use_cartesian)
+        self.collision_mode = collision_mode or os.environ.get("ROBOTWIN_MPLIB_COLLISION", "none")
+        if self.collision_mode not in ("scene", "table", "none"):
+            raise ValueError(f"Unsupported ROBOTWIN_MPLIB_COLLISION mode: {self.collision_mode}")
+        self._planning_objects_synced = False
+
+    def _sync_planning_world(self):
+        """Populate the planning world after the task has loaded static actors.
+
+        Base_Task creates the planner in load_robot() before load_actors(), and
+        Mplib's SapienPlanningWorld snapshots scene actors at construction.
+        Re-sync on first plan so benches/chutes/crates added later are visible.
+        Dynamic task objects are deliberately excluded; SAPIEN physics handles
+        them, while static obstacles guide collision-aware path planning.
+        """
+        if self.scene_for_planning is None or self._planning_objects_synced:
+            return
+        world = self.planner.planning_world
+        for name in list(world.get_object_names()):
+            world.remove_object(name)
+        if self.collision_mode in ("scene", "table"):
+            scene = self.scene_for_planning
+            entities = scene.get_entities() if hasattr(scene, "get_entities") else scene.get_all_actors()
+            for entity in entities:
+                if self.collision_mode == "table" and entity.name not in ("table", "wall", "ground"):
+                    continue
+                comp = entity.find_component_by_type(PhysxRigidStaticComponent)
+                if comp is None:
+                    continue
+                fcl = world.convert_physx_component(comp)
+                if fcl is not None:
+                    world.add_object(fcl)
+        if self.collision_mode in ("scene", "none"):
+            # The upstream CuRobo setup used simplified collision spheres and
+            # did not reject detailed mesh self-collisions. Keep robot-vs-world
+            # checks in "scene" mode while allowing robot self-overlap.
+            link_names = [link.get_name() for link in self.robot_for_planning.get_links()]
+            acm = world.get_allowed_collision_matrix()
+            acm.set_entry(link_names, link_names, True)
+        self._planning_objects_synced = True
+
+    @staticmethod
+    def _slerp(q0, q1, t):
+        q0 = np.asarray(q0, dtype=float); q1 = np.asarray(q1, dtype=float)
+        q0 = q0 / np.linalg.norm(q0); q1 = q1 / np.linalg.norm(q1)
+        dot = float(np.dot(q0, q1))
+        if dot < 0.0:
+            q1, dot = -q1, -dot
+        if dot > 0.9995:
+            q = q0 + t * (q1 - q0)
+            return q / np.linalg.norm(q)
+        theta0 = math.acos(min(1.0, max(-1.0, dot)))
+        theta = theta0 * t
+        q2 = q1 - dot * q0
+        q2 = q2 / np.linalg.norm(q2)
+        return np.cos(theta) * q0 + np.sin(theta) * q2
+
+    def _plan_cartesian_path(self, current_qpos, goal_pose, move_idx, continuous, limits, ik_mask):
+        """Straight-line Cartesian IK path used before joint-space RRT fallback.
+
+        CuRobo's task-space optimizer guided the original expert along smooth
+        end-effector motions. A free joint-space RRT can take an arc through a
+        chute rail; this helper follows a Cartesian translation/slerp with
+        local IK seeds and rejects any branch outside the safe joint range.
+        """
+        try:
+            import transforms3d as t3d
+            self.planner.robot.set_qpos(np.asarray(current_qpos, dtype=float), True)
+            pin = self.planner.pinocchio_model
+            pin.compute_forward_kinematics(np.asarray(current_qpos, dtype=float))
+            link_idx = self.planner.link_name_2_idx[self.planner.move_group]
+            start = pin.get_link_pose(link_idx)
+            sp, sq = np.asarray(start.p, dtype=float), np.asarray(start.q, dtype=float)
+            gp, gq = np.asarray(goal_pose.p, dtype=float), np.asarray(goal_pose.q, dtype=float)
+            R0 = t3d.quaternions.quat2mat(sq)
+            R1 = t3d.quaternions.quat2mat(gq)
+            angle = float(np.arccos(np.clip((np.trace(R0.T @ R1) - 1.0) / 2.0, -1.0, 1.0)))
+            dist = float(np.linalg.norm(gp - sp))
+            steps = max(4, min(80, int(np.ceil(max(dist / 0.01, angle / 0.08)))))
+            prev = np.asarray(current_qpos, dtype=float).copy()
+            path = []
+            safe = 1.5 * math.pi
+            for t in np.linspace(0.0, 1.0, steps + 1)[1:]:
+                wp_p = sp + (gp - sp) * t
+                wp_q = self._slerp(sq, gq, t)
+                wp = mplib.pymp.Pose(wp_p, wp_q)
+                q_next, ok, _ = pin.compute_IK_CLIK(link_idx, wp, prev, ik_mask)
+                if not ok:
+                    return None
+                q_next = np.asarray(q_next, dtype=float).reshape(-1).copy()
+                q_next[ik_mask] = prev[ik_mask]
+                for local, j in enumerate(move_idx):
+                    if continuous[local]:
+                        delta = (q_next[j] - prev[j] + math.pi) % (2 * math.pi) - math.pi
+                        q_next[j] = prev[j] + delta
+                        if abs(q_next[j]) > safe:
+                            return None
+                    elif not (limits[local, 0] - 1e-4 <= q_next[j] <= limits[local, 1] + 1e-4):
+                        return None
+                path.append(q_next[move_idx].copy())
+                prev = q_next
+            path = np.asarray(path, dtype=float)
+            try:
+                times, pos, vel, acc, duration = self.planner.TOPP(path, 1 / 250)
+            except Exception:
+                return None
+            if len(pos) > self.plan_step_lim:
+                return None
+            return {"status": "Success", "time": times, "position": np.asarray(pos, dtype=float),
+                    "velocity": np.asarray(vel, dtype=float), "acceleration": np.asarray(acc, dtype=float),
+                    "duration": duration, "plan_method": "cartesian"}
+        except Exception as exc:
+            if os.environ.get("ROBOTWIN_MPLIB_DEBUG") == "1":
+                print(f"[mplib] cartesian fallback: {exc!r}", flush=True)
+            return None
+
+    def _plan_pose_with_closest_ik(self, current_qpos, pose_obj, arms_tag=None, try_times=10):
+        """Plan a world-frame pose while keeping continuous joints canonical.
+
+        MPLib 0.2.1 wraps revolute IK goals into [q_min, q_min + 2*pi), which
+        for ALOHA's placeholder [-10, 10] limits is [-10, -3.7168). Repeated
+        motions can therefore drift several turns even though the physical
+        pose is valid. Canonicalize every candidate solution to [-pi, pi],
+        choose the one nearest the current joints, and reject any planned path
+        that leaves the safe +/-1.5*pi window.
+        """
+        self._sync_planning_world()
+        self._sync_planning_world()
+        goal_pose = self.planner._transform_goal_to_wrt_base(pose_obj)
+        move_idx = np.asarray(self.planner.move_group_joint_indices, dtype=int)
+        limits = np.asarray(self.planner.joint_limits, dtype=float)[move_idx]
+        continuous = (limits[:, 1] - limits[:, 0]) > (2 * math.pi - 1e-3)
+        current = np.asarray(current_qpos, dtype=float).reshape(-1)
+        current_move = current[move_idx]
+        safe = 1.5 * math.pi
+        # Hold every non-move-group joint (other arm, wheels, gripper, ...)
+        # at its measured value. Without this mask MPLib randomizes all 38
+        # articulation joints while solving a six-joint arm IK.
+        ik_mask = np.ones(current.size, dtype=bool)
+        ik_mask[move_idx] = False
+        if self.use_cartesian:
+            cartesian = self._plan_cartesian_path(current, goal_pose, move_idx, continuous, limits, ik_mask)
+            if cartesian is not None:
+                return cartesian
+        result = {"status": "Fail"}
+        for _ in range(try_times):
+            status, candidates = self.planner.IK(
+                goal_pose, current, mask=ik_mask, return_closest=False, n_init_qpos=20,
+            )
+            if status != "Success" or candidates is None:
+                result = {"status": status}
+                continue
+            canonical = []
+            for candidate in candidates:
+                goal = np.asarray(candidate, dtype=float).reshape(-1).copy()
+                if goal.size != len(self.planner.joint_limits):
+                    continue
+                goal_move = goal[move_idx]
+                goal_move[continuous] = (goal_move[continuous] + math.pi) % (2 * math.pi) - math.pi
+                goal[move_idx] = goal_move
+                # Prefer the candidate whose canonical joint branch is closest
+                # to the current measured pose.
+                canonical.append((float(np.linalg.norm(goal_move - current_move)), goal))
+            canonical.sort(key=lambda item: item[0])
+            for _, goal in canonical[:4]:
+                trial = self.planner.plan_qpos(
+                    [goal], current, time_step=1 / 250, rrt_range=0.1, planning_time=2.0,
+                    fix_joint_limits=True, simplify=True,
+                )
+                if trial.get("status") != "Success":
+                    result = {"status": trial.get("status", "Fail")}
+                    continue
+                position = np.asarray(trial["position"], dtype=float)
+                if position.shape[0] > self.plan_step_lim:
+                    result = {"status": "Fail: path exceeds step limit"}
+                    continue
+                if np.max(np.abs(position)) > safe + 1e-4:
+                    print(f"[mplib] rejecting wrapped path arm={arms_tag} "
+                          f"min={np.round(position.min(axis=0), 3).tolist()} "
+                          f"max={np.round(position.max(axis=0), 3).tolist()}", flush=True)
+                    result = {"status": "Fail: wrapped path"}
+                    continue
+                trial["position"] = position
+                trial["velocity"] = np.asarray(trial["velocity"], dtype=float)
+                trial["plan_method"] = "rrt"
+                return trial
+        return result
+
+    def plan_path(
+        self,
+        curr_joint_pos,
+        target_gripper_pose,
+        constraint_pose=None,
+        arms_tag=None,
+    ):
+        """Plan a single path"""
+
+        pose_list = list(target_gripper_pose.p) + list(target_gripper_pose.q)
+        pose_obj = mplib.pymp.Pose(pose_list[:3], pose_list[3:])
+
+        # MPLib 0.2.1 / SapienPlanner requires the full articulation qpos
+        # (including inactive/non-move-group joints); it extracts the move group itself.
+        joint_angles_array = np.asarray(curr_joint_pos, dtype=float).reshape(-1)
+
+        result = self._plan_pose_with_closest_ik(joint_angles_array, pose_obj, arms_tag=arms_tag)
+
+        # Ensure result format matches CuroboPlanner output
+        if result.get("status") == "Success":
+            if not isinstance(result.get("position"), np.ndarray):
+                result["position"] = np.array(result["position"])
+            if not isinstance(result.get("velocity"), np.ndarray):
+                result["velocity"] = np.array(result["velocity"])
+
+        return result
+
+    def plan_batch(
+        self,
+        curr_joint_pos,
+        target_gripper_pose_list,
+        constraint_pose=None,
+        arms_tag=None
+    ):
+        """Plan multiple paths - matching CuroboPlanner's interface"""
+
+        poses_list = []
+        for i, target_gripper_pose in enumerate(target_gripper_pose_list):
+            # 直接使用原始位姿
+            pose_list = list(target_gripper_pose.p) + list(target_gripper_pose.q)
+            poses_list.append(pose_list)
+
+        # Map move-group joints back into full articulation qpos after each success.
+        joint_indices = [self.all_joints.index(name) for name in self.active_joints_name
+                         if name in self.all_joints]
+        current_qpos = np.asarray(curr_joint_pos, dtype=float).reshape(-1)
+
+        # Plan for each pose
+        results = {
+            "status": [],
+            "position": [],
+            "velocity": []
+        }
+
+        for i, pose in enumerate(poses_list):
+            pose_obj = mplib.pymp.Pose(pose[:3], pose[3:])
+
+            result = self._plan_pose_with_closest_ik(current_qpos.copy(), pose_obj, arms_tag=arms_tag)
+
+            results["status"].append("Success" if result["status"] == "Success" else "Failure")
+            if result["status"] == "Success":
+                results["position"].append(result["position"])
+                results["velocity"].append(result["velocity"])
+                if i + 1 < len(poses_list):
+                    next_qpos = current_qpos.copy()
+                    next_qpos[joint_indices] = np.asarray(result["position"])[-1]
+                    current_qpos = next_qpos
+            else:
+                results["position"].append(np.array([]))
+                results["velocity"].append(np.array([]))
+
+        # Convert to proper format
+        results["status"] = np.array(results["status"], dtype=object)
+        results["position"] = np.array(results["position"], dtype=object)
+        results["velocity"] = np.array(results["velocity"], dtype=object)
+
+        return results

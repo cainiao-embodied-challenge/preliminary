@@ -1,7 +1,7 @@
 import sapien.core as sapien
 import numpy as np
 import pdb
-from .planner import MplibPlanner
+from .planner import MplibPlanner, MplibWrapperPlanner
 import numpy as np
 import toppra as ta
 import math
@@ -13,6 +13,10 @@ import sapien.core as sapien
 import envs._GLOBAL_CONFIGS as CONFIGS
 from envs.utils import transforms
 from .planner import CuroboPlanner
+try:
+    from ..gpu_profile import default_planner_backend, resolve_gpu_profile
+except ImportError:
+    from envs.gpu_profile import default_planner_backend, resolve_gpu_profile
 import torch.multiprocessing as mp
 
 
@@ -26,6 +30,29 @@ class Robot:
     def _init_robot_(self, scene, need_topp=False, **kwargs):
         # self.dual_arm = dual_arm_tag
         # self.plan_success = True
+
+        # Optional cross-vendor planner backend. Preserve CuRobo when it is
+        # installed; fall back to MPLib on AMD/ROCm where CuRobo is unavailable.
+        gpu_profile = resolve_gpu_profile()
+        backend = kwargs.get("planner_backend") or os.environ.get("ROBOTWIN_PLANNER_BACKEND")
+        if backend in (None, "", "auto"):
+            backend = default_planner_backend(gpu_profile)
+        if backend == "curobo" and CuroboPlanner is None:
+            backend = "mplib"
+        if backend not in ("mplib", "curobo"):
+            raise ValueError(f"Unsupported planner backend: {backend}")
+        self.planner_backend = backend
+        raw_cartesian = kwargs.get("planner_cartesian")
+        if raw_cartesian is None:
+            raw_cartesian = os.environ.get("ROBOTWIN_MPLIB_CARTESIAN")
+        if isinstance(raw_cartesian, bool):
+            self.planner_cartesian = raw_cartesian
+        elif raw_cartesian is None:
+            self.planner_cartesian = False
+        else:
+            self.planner_cartesian = str(raw_cartesian).strip().lower() in ("1", "true", "yes", "on")
+        self.planner_collision_mode = kwargs.get("planner_collision_mode")
+        self.planner_backend_loaded = None
 
         self.left_js = None
         self.right_js = None
@@ -131,9 +158,8 @@ class Robot:
             if hasattr(self, "right_conn") and self.right_conn:
                 self.right_conn.send({"cmd": "reset"})
                 _ = self.right_conn.recv()
-        else:
-            if not isinstance(self.left_planner, CuroboPlanner) or not isinstance(self.right_planner, CuroboPlanner):
-                self.set_planner(scene=scene)
+        elif getattr(self, "planner_backend_loaded", None) != self.planner_backend or not hasattr(self, "left_planner"):
+            self.set_planner(scene=scene)
 
         self.init_joints()
 
@@ -264,7 +290,37 @@ class Robot:
             abs_left_curobo_yml_path = abs_left_curobo_yml_path.replace("curobo.yml", "curobo_left.yml")
             abs_right_curobo_yml_path = abs_right_curobo_yml_path.replace("curobo.yml", "curobo_right.yml")
 
-        if not self.communication_flag:
+        if self.planner_backend == "mplib":
+            self.communication_flag = False
+            self.left_planner = MplibWrapperPlanner(
+                self.left_entity_origion_pose,
+                self.left_arm_joints_name,
+                [joint.get_name() for joint in self.left_entity.get_active_joints()],
+                urdf_path=self.left_urdf_path,
+                srdf_path=self.left_srdf_path,
+                move_group=self.left_move_group,
+                robot_entity=self.left_entity,
+                planner_type="mplib_RRT",
+                scene=scene,
+                use_cartesian=self.planner_cartesian,
+                collision_mode=self.planner_collision_mode,
+            )
+            self.right_planner = MplibWrapperPlanner(
+                self.right_entity_origion_pose,
+                self.right_arm_joints_name,
+                [joint.get_name() for joint in self.right_entity.get_active_joints()],
+                urdf_path=self.right_urdf_path,
+                srdf_path=self.right_srdf_path,
+                move_group=self.right_move_group,
+                robot_entity=self.right_entity,
+                planner_type="mplib_RRT",
+                scene=scene,
+                use_cartesian=self.planner_cartesian,
+                collision_mode=self.planner_collision_mode,
+            )
+        elif not self.communication_flag:
+            if CuroboPlanner is None:
+                raise RuntimeError("planner_backend=curobo requires the optional CuRobo package")
             self.left_planner = CuroboPlanner(self.left_entity_origion_pose,
                                               self.left_arm_joints_name,
                                               [joint.get_name() for joint in self.left_entity.get_active_joints()],
@@ -274,6 +330,8 @@ class Robot:
                                                [joint.get_name() for joint in self.right_entity.get_active_joints()],
                                                yml_path=abs_right_curobo_yml_path)
         else:
+            if CuroboPlanner is None:
+                raise RuntimeError("planner_backend=curobo requires the optional CuRobo package")
             self.left_conn, left_child_conn = mp.Pipe()
             self.right_conn, right_child_conn = mp.Pipe()
 
@@ -299,6 +357,8 @@ class Robot:
 
             self.left_proc.start()
             self.right_proc.start()
+
+        self.planner_backend_loaded = self.planner_backend
 
         if self.need_topp:
             self.left_mplib_planner = MplibPlanner(

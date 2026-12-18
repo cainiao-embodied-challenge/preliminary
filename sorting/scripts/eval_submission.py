@@ -607,6 +607,12 @@ def detect_gpus(explicit: Any) -> list[str]:
     gpus = parse_gpus(explicit)
     if gpus:
         return gpus
+    for env_name in ("ROCR_VISIBLE_DEVICES", "HIP_VISIBLE_DEVICES", "CUDA_VISIBLE_DEVICES"):
+        visible = os.environ.get(env_name)
+        if visible is not None:
+            parts = [tok.strip() for tok in visible.split(",") if tok.strip() and tok.strip() != "-1"]
+            if parts:
+                return parts
     exe = shutil.which("nvidia-smi")
     if exe:
         try:
@@ -619,16 +625,20 @@ def detect_gpus(explicit: Any) -> list[str]:
             pass
     kfd_nodes = Path("/sys/class/kfd/kfd/topology/nodes")
     if kfd_nodes.is_dir():
-        ids = set()
-        for node in kfd_nodes.glob("*/gpu_id"):
+        locations = set()
+        for node in sorted(kfd_nodes.iterdir()):
             try:
-                text = node.read_text(encoding="utf-8").strip()
-                if text:
-                    ids.add(int(text))
+                props = {}
+                for line in (node / "properties").read_text(encoding="utf-8").splitlines():
+                    key, _, value = line.partition(" ")
+                    props[key] = value.strip()
+                if int(props.get("simd_count", "0")) <= 0:
+                    continue
+                locations.add(props.get("location_id", node.name))
             except Exception:
                 continue
-        if ids:
-            return [str(idx) for idx in range(len(ids))]
+        if locations:
+            return [str(idx) for idx in range(len(locations))]
     rocm = shutil.which("rocm-smi")
     if rocm:
         try:

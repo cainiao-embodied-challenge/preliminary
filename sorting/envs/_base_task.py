@@ -16,6 +16,7 @@ import torch, random
 from .utils import *
 import math
 from .robot import Robot
+from .gpu_profile import default_camera_shader
 from .camera import Camera
 
 from copy import deepcopy
@@ -282,10 +283,14 @@ class Base_Task(gym.Env):
         # give renderer to sapien sim
         self.engine.set_renderer(self.renderer)
 
-        sapien.render.set_camera_shader_dir("rt")
-        sapien.render.set_ray_tracing_samples_per_pixel(32)
-        sapien.render.set_ray_tracing_path_depth(8)
-        sapien.render.set_ray_tracing_denoiser("oidn")
+        shader = default_camera_shader()
+        if shader not in {"default", "rt"}:
+            raise ValueError(f"Unsupported camera shader: {shader}")
+        sapien.render.set_camera_shader_dir(shader)
+        if shader == "rt":
+            sapien.render.set_ray_tracing_samples_per_pixel(int(os.environ.get("ROBOTWIN_RT_SPP", "32")))
+            sapien.render.set_ray_tracing_path_depth(8)
+            sapien.render.set_ray_tracing_denoiser(os.environ.get("ROBOTWIN_RT_DENOISER", "oidn"))
 
         # declare sapien scene
         scene_config = sapien.SceneConfig()

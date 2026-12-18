@@ -7,6 +7,7 @@ warnings.simplefilter(action="ignore", category=UserWarning)
 current_file_path = os.path.abspath(__file__)
 parent_dir = os.path.dirname(current_file_path)
 sys.path.append(os.path.join(parent_dir, "../../tools"))
+sys.path.insert(0, os.path.dirname(parent_dir))
 import numpy as np
 import pdb
 import json
@@ -16,6 +17,7 @@ from sapien.utils.viewer import Viewer
 import gymnasium as gym
 import toppra as ta
 import transforms3d as t3d
+from envs.gpu_profile import default_camera_shader
 from collections import OrderedDict
 
 
@@ -45,10 +47,14 @@ class Sapien_TEST(gym.Env):
         # give renderer to sapien sim
         self.engine.set_renderer(self.renderer)
 
-        sapien.render.set_camera_shader_dir("rt")
-        sapien.render.set_ray_tracing_samples_per_pixel(32)
-        sapien.render.set_ray_tracing_path_depth(8)
-        sapien.render.set_ray_tracing_denoiser("oidn")
+        shader = default_camera_shader()
+        if shader not in {"default", "rt"}:
+            raise ValueError(f"Unsupported camera shader: {shader}")
+        sapien.render.set_camera_shader_dir(shader)
+        if shader == "rt":
+            sapien.render.set_ray_tracing_samples_per_pixel(int(os.environ.get("ROBOTWIN_RT_SPP", "32")))
+            sapien.render.set_ray_tracing_path_depth(8)
+            sapien.render.set_ray_tracing_denoiser(os.environ.get("ROBOTWIN_RT_DENOISER", "oidn"))
 
         # declare sapien scene
         scene_config = sapien.SceneConfig()
