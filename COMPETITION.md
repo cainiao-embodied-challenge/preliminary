@@ -237,9 +237,14 @@ oss_export_20261217/
 
 #### 3.2.1 供包 / 分拣通用环境安装
 
+**重要**：仓库中的双臂机器人模型（`box2_Link.dae`，每份约 215MB）以 gzip 压缩格式存放（`*.dae.gz`），以避免超过 GitHub 单文件大小限制。克隆仓库后必须先解压，否则场景将无法加载机器人外观模型。
+
 以下命令分别在 `induction/` 或 `sorting/` 根目录执行：
 
 ```bash
+# 0) 解压模型文件（在仓库根目录执行；必须做一次，重复执行安全）
+bash ../setup_meshes.sh
+
 # 1) 建议 Python 3.10 + NVIDIA GPU + 支持 Vulkan 的驱动
 # 2) 安装 Python 依赖
 pip install -r requirements.txt

@@ -1,2 +1,5 @@
 .DS_Store
 **/__pycache__/
+
+# 压缩模型解压后的产物（由 setup_meshes.sh 生成）
+**/box2_Link.dae
