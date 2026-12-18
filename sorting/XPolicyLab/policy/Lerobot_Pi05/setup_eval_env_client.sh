@@ -22,6 +22,8 @@ yaml_file="${XPL_ROOT}/policy/${policy_name}/deploy.yml"
 
 echo "[CLIENT] policy=${policy_name}, task=${task_name}, server=${policy_server_ip}:${policy_server_port}"
 
+# 14th arg forces legacy_tcp regardless of deploy.yml's ws default:
+# the LeRobot 0.7.x conda env does not install websockets/msgpack.
 bash "${UTILS_DIR}/setup_env_client.sh" \
     "${UTILS_DIR}" \
     "${yaml_file}" \
@@ -35,4 +37,5 @@ bash "${UTILS_DIR}/setup_env_client.sh" \
     "${BENCH_ROOT}" \
     "${seed}" \
     "${env_gpu_id}" \
-    "${policy_server_ip}"
+    "${policy_server_ip}" \
+    "legacy_tcp"

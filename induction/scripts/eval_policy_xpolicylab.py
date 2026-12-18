@@ -38,6 +38,7 @@ CAMERA_NAME_MAP = {
     "head_camera": "cam_head",
     "left_camera": "cam_left_wrist",
     "right_camera": "cam_right_wrist",
+    "front_camera": "cam_third_view",
 }
 
 
@@ -108,7 +109,7 @@ def build_policy_client(usr_args: dict[str, Any]):
     if protocol == "legacy_tcp":
         if port is None:
             raise ValueError("port must be set for legacy_tcp")
-        from client_server.model_client import ModelClient
+        from client_server.tcp.model_client import ModelClient
 
         client = ModelClient(host=host, port=int(port))
         client._robotwin_protocol = protocol
@@ -1241,7 +1242,9 @@ def convert_vision(observation: Mapping[str, Any]) -> dict[str, Any]:
         if robotwin_name in source:
             vision[xpolicylab_name] = convert_camera(source[robotwin_name])
 
-    if "third_view_rgb" in observation:
+    # Dataset cam_third_view is the static front_camera. Only fall back to the
+    # observer view when front_camera is unavailable, never overwrite it.
+    if "cam_third_view" not in vision and "third_view_rgb" in observation:
         color = np.asarray(observation["third_view_rgb"])
         vision["cam_third_view"] = {
             "color": color,

@@ -1,18 +1,16 @@
 #!/usr/bin/env python
 # coding: utf-8
-"""LeRobot PI05 policy adapter for RoboTwin XPolicyLab evaluation.
+"""LeRobot 0.7.x PI05 policy adapter for RoboTwin XPolicyLab evaluation.
 
-Uses only LeRobot (PyTorch) for inference, so the same code runs on NVIDIA
-(CUDA) and AMD (ROCm) as long as the active Python environment has a matching
-PyTorch build plus lerobot >= 0.4.4 installed.
+Uses the stock LeRobot PI05 path (``PI05Policy.from_pretrained`` +
+``make_pre_post_processors``) on PyTorch/ROCm or CUDA.  No transformers source
+patching and no manual state-dict key rewriting are involved.
 """
 from __future__ import annotations
 
-import json
 import os
 import random
 import re
-import shutil
 from pathlib import Path
 from typing import Any
 
@@ -26,22 +24,25 @@ from XPolicyLab.utils.process_data import (
 )
 
 
-_PALIGEMMA_REPO_ID = "google/paligemma-3b-pt-224"
-_DEFAULT_TOKENIZER_DIR = "paligemma-3b-pt-224"
+_DTYPES = {
+    "bf16": torch.bfloat16,
+    "bfloat16": torch.bfloat16,
+    "fp32": torch.float32,
+    "float32": torch.float32,
+    "float": torch.float32,
+}
+_FALLBACK_CAMERAS = ["cam_head", "cam_left_wrist", "cam_right_wrist", "cam_third_view"]
 
 
-def _normalize_dtype_name(value: str) -> str:
+def _is_auto(value: Any) -> bool:
+    return value is None or str(value).strip().lower() in ("", "auto", "null", "none")
+
+
+def _normalize_dtype(value: str) -> torch.dtype:
     lowered = value.strip().lower()
-    mapping = {
-        "bf16": "bfloat16",
-        "bfloat16": "bfloat16",
-        "fp32": "float32",
-        "float32": "float32",
-        "float": "float32",
-    }
-    if lowered in mapping:
-        return mapping[lowered]
-    raise ValueError(f"Unsupported dtype '{value}'. Use bfloat16 (bf16) or float32 (fp32).")
+    if lowered not in _DTYPES:
+        raise ValueError(f"Unsupported dtype '{value}'. Use bfloat16 (bf16) or float32 (fp32).")
+    return _DTYPES[lowered]
 
 
 def _has_model_weights(directory: Path) -> bool:
@@ -91,36 +92,6 @@ def resolve_lerobot_model_dir(raw_path: str) -> Path:
     return max(model_dirs, key=_sort_key)
 
 
-def _to_torch_stat(value: Any) -> Any:
-    if torch.is_tensor(value):
-        return value.detach().to(dtype=torch.float32).cpu()
-    if isinstance(value, np.ndarray):
-        return torch.as_tensor(value, dtype=torch.float32)
-    if isinstance(value, (list, tuple)):
-        return torch.tensor(value, dtype=torch.float32)
-    return value
-
-
-def load_norm_stats(path: str | os.PathLike[str]) -> dict[str, dict[str, Any]]:
-    stats_path = Path(str(path)).expanduser()
-    if not stats_path.is_file():
-        raise FileNotFoundError(f"norm_stats file not found: {stats_path}")
-    raw = json.loads(stats_path.read_text(encoding="utf-8"))
-    if isinstance(raw, dict) and isinstance(raw.get("norm_stats"), dict):
-        raw = raw["norm_stats"]
-    if not isinstance(raw, dict):
-        raise ValueError(f"Invalid norm_stats format: {stats_path}")
-
-    stats: dict[str, dict[str, Any]] = {}
-    for feature, values in raw.items():
-        if not isinstance(values, dict):
-            continue
-        stats[feature] = {name: _to_torch_stat(value) for name, value in values.items()}
-    if "observation.state" not in stats and "state" in stats:
-        stats["observation.state"] = stats["state"]
-    return stats
-
-
 def _feature_type(feature: Any) -> str:
     feature_type = getattr(feature, "type", None)
     if feature_type is None and isinstance(feature, dict):
@@ -132,7 +103,7 @@ def _feature_type(feature: Any) -> str:
 
 def _camera_for_key(key: str) -> str | None:
     lowered = key.lower()
-    if "third" in lowered:
+    if "third" in lowered or "overview" in lowered:
         return "cam_third_view"
     if "left" in lowered:
         return "cam_left_wrist"
@@ -143,11 +114,16 @@ def _camera_for_key(key: str) -> str | None:
     return None
 
 
-def _step_key(step_entry: dict[str, Any]) -> str:
-    if step_entry.get("registry_name"):
-        return str(step_entry["registry_name"])
-    class_path = str(step_entry.get("class", ""))
-    return class_path.rsplit(".", 1)[-1]
+def _clean_cameras(value: Any) -> list[str]:
+    if value is None:
+        return []
+    if isinstance(value, str):
+        items = [item.strip() for item in value.split(",") if item.strip()]
+    elif isinstance(value, (list, tuple)):
+        items = [str(item).strip() for item in value if str(item).strip()]
+    else:
+        items = []
+    return [item if item.startswith("cam_") else f"cam_{item}" for item in items]
 
 
 def _rotations_to_rgb(image: Any) -> np.ndarray:
@@ -158,6 +134,8 @@ def _rotations_to_rgb(image: Any) -> np.ndarray:
         array = np.transpose(array, (1, 2, 0))
     if array.ndim == 3 and array.shape[-1] == 4:
         array = array[..., :3]
+    if array.ndim != 3 or array.shape[-1] != 3:
+        raise ValueError(f"Expected an RGB image, got shape {array.shape}")
     if array.dtype != np.uint8:
         array = np.clip(array, 0.0, 255.0).astype(np.uint8)
     return np.ascontiguousarray(array)
@@ -180,11 +158,13 @@ class Model(ModelTemplate):
         self._case_meta: dict[str, Any] = {}
         self._observation: dict[str, Any] | None = None
         self._observation_batch: list[dict[str, Any]] | None = None
-        self._latest_env_idx: int = 0
+        self._latest_env_idx = 0
         self._episode_printed = False
-        self._action_chunk_steps = int(self.model_cfg.get("action_chunk_steps") or 0)
+        requested_chunk = self.model_cfg.get("action_chunk_steps")
+        if _is_auto(requested_chunk):
+            requested_chunk = os.environ.get("LEROBOT_PI05_ACTION_CHUNK_STEPS")
+        self._action_chunk_steps = int(requested_chunk or 0)
 
-        self._import_lerobot()
         model_path = (
             self.model_cfg.get("model_path")
             or os.environ.get("LEROBOT_PI05_MODEL_PATH")
@@ -197,82 +177,15 @@ class Model(ModelTemplate):
         self.model_dir = resolve_lerobot_model_dir(str(model_path))
         self.device = self._resolve_device(self.model_cfg.get("device"))
         self._load_policy()
-        self._load_processors()
         self._build_camera_mapping()
         self._seed_everything(self._base_seed)
 
     @staticmethod
-    def _ensure_transformers_patches() -> None:
-        import transformers
-
-        def _patched() -> bool:
-            try:
-                from transformers.models.siglip import check
-
-                return bool(check.check_whether_transformers_replace_is_installed_correctly())
-            except Exception:
-                return False
-
-        if _patched():
-            return
-
-        patch_root = Path(__file__).resolve().parent / "transformers_replace"
-        if not patch_root.is_dir():
-            raise RuntimeError(
-                "LeRobot PI05 requires the transformers_replace patches bundled with the "
-                f"adapter, but {patch_root} is missing."
-            )
-        version = getattr(transformers, "__version__", "unknown")
-        if version != "4.53.2":
-            raise RuntimeError(
-                "LeRobot PI05 requires transformers==4.53.2 with the openpi transformers_replace "
-                f"patches; current environment has transformers=={version}. Install a matching "
-                "policy Python environment (pip install 'transformers==4.53.2' 'lerobot>=0.4.4')."
-            )
-        target_root = Path(transformers.__file__).resolve().parent
-        try:
-            for src in sorted(patch_root.rglob("*.py")):
-                rel = src.relative_to(patch_root)
-                dst = target_root / rel
-                dst.parent.mkdir(parents=True, exist_ok=True)
-                if not dst.is_file() or dst.read_bytes() != src.read_bytes():
-                    shutil.copyfile(src, dst)
-            import importlib
-
-            importlib.invalidate_caches()
-        except Exception as exc:
-            raise RuntimeError(
-                "Failed to install required transformers_replace patches into "
-                f"{target_root}: {exc}. Run manually: cp -r {patch_root}/* {target_root}/"
-            ) from exc
-        if not _patched():
-            raise RuntimeError(
-                f"transformers_replace patches were copied into {target_root} but the version check "
-                "still fails; ensure transformers==4.53.2 is the one being imported."
-            )
-        print(
-            f"[Lerobot_Pi05] applied transformers_replace patches to {target_root}",
-            flush=True,
-        )
-
-    @staticmethod
-    def _import_lerobot() -> None:
-        Model._ensure_transformers_patches()
-        import lerobot.policies.pi05  # noqa: F401  (registers 'pi05' config)
-        try:
-            import lerobot.policies.pi05.modeling_pi05  # noqa: F401
-        except Exception as exc:
-            raise RuntimeError(
-                "Failed to import lerobot PI05. Install lerobot >= 0.4.4 with "
-                "transformers/safetensors in the policy Python environment."
-            ) from exc
-
-    @staticmethod
     def _resolve_device(requested: Any) -> torch.device:
         raw = str(requested or "").strip().lower()
-        if raw in ("", "auto", "null", "none"):
+        if _is_auto(raw):
             raw = os.environ.get("LEROBOT_PI05_DEVICE", "").strip().lower()
-        if raw in ("", "auto", "null", "none"):
+        if _is_auto(raw):
             if torch.cuda.is_available():
                 return torch.device("cuda")
             if hasattr(torch.backends, "mps") and torch.backends.mps.is_available():
@@ -282,65 +195,39 @@ class Model(ModelTemplate):
             raise RuntimeError(f"Requested device '{raw}' but torch.cuda.is_available() is False")
         return torch.device(raw)
 
-    def _resolve_tokenizer_dir(self) -> Path | None:
-        explicit = (
-            self.model_cfg.get("tokenizer_path")
-            or os.environ.get("LEROBOT_PI05_TOKENIZER_PATH")
-            or os.environ.get("PALIGEMMA_TOKENIZER_PATH")
-        )
-        if explicit and str(explicit).strip() not in ("", "null", "none"):
-            path = Path(str(explicit)).expanduser().resolve()
-            if not (path / "tokenizer_config.json").is_file():
-                raise FileNotFoundError(f"Tokenizer directory is invalid: {path}")
-            return path
-
-        candidates: list[Path] = []
-        try:
-            from huggingface_hub import try_to_load_from_cache
-
-            cached = try_to_load_from_cache(_PALIGEMMA_REPO_ID, "tokenizer_config.json")
-            if isinstance(cached, str) and Path(cached).is_file():
-                candidates.append(Path(cached).parent)
-        except Exception:
-            pass
-
-        hub_roots: list[Path] = []
-        for env_name in ("HUGGINGFACE_HUB_CACHE", "HF_HUB_CACHE"):
-            value = os.environ.get(env_name)
-            if value:
-                hub_roots.append(Path(value).expanduser())
-        hf_home = os.environ.get("HF_HOME")
-        if hf_home:
-            hub_roots.append(Path(hf_home).expanduser() / "hub")
-        hub_roots.append(Path.home() / ".cache" / "huggingface" / "hub")
-        for root in hub_roots:
-            repo_cache = root / "models--google--paligemma-3b-pt-224"
-            snapshots = repo_cache / "snapshots"
-            if snapshots.is_dir():
-                for snapshot in sorted(snapshots.iterdir()):
-                    if (snapshot / "tokenizer_config.json").is_file():
-                        candidates.append(snapshot)
-
-        model_file = Path(__file__).resolve()
-        for ancestor in model_file.parents[:7]:
-            candidates.append(ancestor / "app_source" / "data" / "models" / _DEFAULT_TOKENIZER_DIR)
-            candidates.append(ancestor / "data" / "models" / _DEFAULT_TOKENIZER_DIR)
-            candidates.append(ancestor / "models" / _DEFAULT_TOKENIZER_DIR)
-            candidates.append(ancestor / "paligemma-3b-pt-224")
-
-        for candidate in candidates:
-            if (candidate / "tokenizer_config.json").is_file():
-                return candidate.resolve()
-        return None
+    def _config_action_dim(self) -> int:
+        features = getattr(self.policy.config, "output_features", None) or {}
+        feature = features.get("action") if isinstance(features, dict) else None
+        shape = getattr(feature, "shape", None)
+        if shape is None and isinstance(feature, dict):
+            shape = feature.get("shape")
+        if shape:
+            return int(shape[-1])
+        return self.action_dim
 
     def _load_policy(self) -> None:
-        from lerobot.configs.policies import PreTrainedConfig
+        from lerobot.policies.factory import make_pre_post_processors
         from lerobot.policies.pi05.configuration_pi05 import PI05Config
         from lerobot.policies.pi05.modeling_pi05 import PI05Policy
-        from safetensors.torch import load_file
+
+        norm_stats = self.model_cfg.get("norm_stats") or os.environ.get("LEROBOT_PI05_NORM_STATS")
+        if not _is_auto(norm_stats):
+            raise ValueError(
+                "norm_stats override is rejected: the checkpoint's policy_postprocessor.json/"
+                "safetensors is authoritative in LeRobot 0.7.x."
+            )
+        tokenizer_path = self.model_cfg.get("tokenizer_path") or os.environ.get(
+            "LEROBOT_PI05_TOKENIZER_PATH"
+        )
+        if not _is_auto(tokenizer_path):
+            print(
+                f"[Lerobot_Pi05][WARN] tokenizer_path={tokenizer_path} is ignored; "
+                "LeRobot 0.7.x loads the tokenizer bundled with the checkpoint",
+                flush=True,
+            )
 
         try:
-            cfg = PreTrainedConfig.from_pretrained(str(self.model_dir), local_files_only=True)
+            cfg = PI05Config.from_pretrained(str(self.model_dir), local_files_only=True)
         except Exception as exc:
             raise RuntimeError(
                 f"Failed to load LeRobot PI05 config from {self.model_dir}: {exc}"
@@ -351,279 +238,90 @@ class Model(ModelTemplate):
                 f"(config type={getattr(cfg, 'type', None)!r})."
             )
 
-        dtype_raw = self.model_cfg.get("dtype")
-        dtype_str = str(dtype_raw or "auto").strip().lower()
-        if dtype_str in ("", "auto", "null", "none"):
-            cfg.dtype = "float32" if cfg.dtype not in ("bfloat16", "float32") else cfg.dtype
-        else:
-            cfg.dtype = _normalize_dtype_name(dtype_str)
+        dtype_raw = self.model_cfg.get("dtype") or os.environ.get("LEROBOT_PI05_DTYPE")
+        if not _is_auto(dtype_raw):
+            cfg.dtype = _normalize_dtype(str(dtype_raw))
         cfg.device = str(self.device)
-        cfg.compile_model = False
-        cfg.gradient_checkpointing = False
 
-        print(
-            f"[Lerobot_Pi05] loading policy from {self.model_dir} "
-            f"(device={self.device}, dtype={cfg.dtype}, "
-            f"chunk_size={cfg.chunk_size}, n_action_steps={cfg.n_action_steps})",
-            flush=True,
-        )
-        policy = PI05Policy(cfg)
-        state_path = self.model_dir / "model.safetensors"
-        state_dict = load_file(str(state_path), device="cpu")
-        remapped: dict[str, torch.Tensor] = {}
         try:
-            fixed_state_dict = policy._fix_pytorch_state_dict_keys(state_dict, policy.config)
-            for key, value in fixed_state_dict.items():
-                new_key = key if key.startswith("model.") else f"model.{key}"
-                remapped[new_key] = value
-            del state_dict, fixed_state_dict
-            embed_key = "model.paligemma_with_expert.paligemma.model.language_model.embed_tokens.weight"
-            lm_head_key = "model.paligemma_with_expert.paligemma.lm_head.weight"
-            if embed_key not in remapped and lm_head_key in remapped:
-                remapped[embed_key] = remapped[lm_head_key]
-            missing, unexpected = policy.load_state_dict(remapped, strict=True)
+            policy = PI05Policy.from_pretrained(
+                str(self.model_dir),
+                config=cfg,
+                local_files_only=True,
+            )
         except Exception as exc:
             raise RuntimeError(
-                f"Failed to load PI05 weights from {state_path}: {exc}"
+                f"Failed to load stock LeRobot 0.7.x PI05 policy from {self.model_dir}: {exc}"
             ) from exc
-        del remapped
-        if torch.cuda.is_available():
-            torch.cuda.empty_cache()
-        policy.eval()
+        policy.to(self.device).eval()
         self.policy = policy
         self.model = policy
+
+        self.preprocessor, self.postprocessor = make_pre_post_processors(
+            policy_cfg=self.policy.config,
+            pretrained_path=str(self.model_dir),
+            preprocessor_overrides={"device_processor": {"device": str(self.device)}},
+            postprocessor_overrides={"device_processor": {"device": "cpu"}},
+        )
+
+        self._policy_action_dim = self._config_action_dim()
+        if self._policy_action_dim != self.action_dim:
+            raise RuntimeError(
+                f"Checkpoint action dim {self._policy_action_dim} does not match "
+                f"evaluation action_dim {self.action_dim}."
+            )
+        if self._action_chunk_steps <= 0:
+            self._action_chunk_steps = int(
+                getattr(self.policy.config, "n_action_steps", 0)
+                or getattr(self.policy.config, "chunk_size", 50)
+                or 50
+            )
+        chunk_cap = int(getattr(self.policy.config, "chunk_size", 50) or 50)
+        self._action_chunk_steps = max(1, min(self._action_chunk_steps, chunk_cap))
+
         print(
-            f"[Lerobot_Pi05] weights loaded: missing={len(missing)}, unexpected={len(unexpected)}, "
-            f"output_dim={self._config_action_dim()}",
+            f"[Lerobot_Pi05] loaded {self.model_dir} device={self.device} "
+            f"dtype={self.policy.config.dtype} chunk_size={chunk_cap} "
+            f"action_chunk_steps={self._action_chunk_steps} action_dim={self._policy_action_dim}",
             flush=True,
         )
 
-    def _config_action_dim(self) -> int:
-        for feature in self.policy.config.output_features.values():
-            shape = getattr(feature, "shape", None)
-            if shape is not None:
-                return int(shape[-1])
-            if isinstance(feature, dict) and feature.get("shape"):
-                return int(feature["shape"][-1])
-        return self.action_dim
-
-    def _load_processors(self) -> None:
-        from lerobot.processor.converters import (
-            batch_to_transition,
-            policy_action_to_transition,
-            transition_to_batch,
-            transition_to_policy_action,
-        )
-        from lerobot.processor.pipeline import PolicyProcessorPipeline
-
-        pre_path = self.model_dir / "policy_preprocessor.json"
-        post_path = self.model_dir / "policy_postprocessor.json"
-        norm_stats_override = self.model_cfg.get("norm_stats") or os.environ.get(
-            "LEROBOT_PI05_NORM_STATS"
-        )
-        if isinstance(norm_stats_override, str) and norm_stats_override.strip() in ("", "null", "none"):
-            norm_stats_override = None
-        tokenizer_dir = self._resolve_tokenizer_dir()
-
-        if pre_path.is_file() and post_path.is_file():
-            pre_cfg = json.loads(pre_path.read_text(encoding="utf-8"))
-            post_cfg = json.loads(post_path.read_text(encoding="utf-8"))
-            pre_keys = {_step_key(step) for step in pre_cfg.get("steps", [])}
-            post_keys = {_step_key(step) for step in post_cfg.get("steps", [])}
-
-            pre_overrides: dict[str, Any] = {}
-            post_overrides: dict[str, Any] = {}
-            if "device_processor" in pre_keys:
-                pre_overrides["device_processor"] = {"device": str(self.device)}
-            if "tokenizer_processor" in pre_keys and tokenizer_dir is not None:
-                pre_overrides["tokenizer_processor"] = {"tokenizer_name": str(tokenizer_dir)}
-            if norm_stats_override:
-                stats = load_norm_stats(norm_stats_override)
-                if "normalizer_processor" in pre_keys:
-                    pre_overrides["normalizer_processor"] = {"stats": stats}
-                if "unnormalizer_processor" in post_keys:
-                    post_overrides["unnormalizer_processor"] = {"stats": stats}
-
-            self.preprocessor = PolicyProcessorPipeline.from_pretrained(
-                str(self.model_dir),
-                config_filename="policy_preprocessor.json",
-                overrides=pre_overrides,
-                to_transition=batch_to_transition,
-                to_output=transition_to_batch,
-                local_files_only=True,
-            )
-            self.postprocessor = PolicyProcessorPipeline.from_pretrained(
-                str(self.model_dir),
-                config_filename="policy_postprocessor.json",
-                overrides=post_overrides,
-                to_transition=policy_action_to_transition,
-                to_output=transition_to_policy_action,
-                local_files_only=True,
-            )
-            self._processor_source = "checkpoint processors"
-            print(
-                f"[Lerobot_Pi05] processors loaded from checkpoint "
-                f"(tokenizer={'local:' + str(tokenizer_dir) if tokenizer_dir else 'checkpoint default'}, "
-                f"norm_stats_override={bool(norm_stats_override)})",
-                flush=True,
-            )
-        else:
-            stats_path = norm_stats_override
-            if stats_path is None:
-                candidates = sorted(self.model_dir.glob("*norm*stats*.json"))
-                candidates += [self.model_dir / "norm_stats.json"]
-                for candidate in candidates:
-                    if candidate.is_file():
-                        stats_path = candidate
-                        break
-            if stats_path is None:
-                raise FileNotFoundError(
-                    f"Checkpoint {self.model_dir} has no policy_preprocessor.json/policy_postprocessor.json. "
-                    "Save a standard LeRobot checkpoint or provide norm_stats via --norm_stats / "
-                    "LEROBOT_PI05_NORM_STATS."
-                )
-            stats = load_norm_stats(stats_path)
-            self.preprocessor, self.postprocessor = self._build_processors_from_stats(
-                stats, tokenizer_dir
-            )
-            self._processor_source = f"norm_stats:{stats_path}"
-            print(
-                f"[Lerobot_Pi05] processors built from {stats_path} "
-                f"(tokenizer={'local:' + str(tokenizer_dir) if tokenizer_dir else 'hub cache'})",
-                flush=True,
-            )
-
+    def _build_camera_mapping(self) -> None:
         rename_map: dict[str, str] = {}
         for step in self.preprocessor.steps:
             candidate = getattr(step, "rename_map", None)
             if isinstance(candidate, dict) and candidate:
                 rename_map.update(candidate)
-        self._rename_map = rename_map
-
-        self._action_stat_dim = self._infer_action_stat_dim()
-        if self._action_chunk_steps <= 0:
-            self._action_chunk_steps = int(getattr(self.policy.config, "n_action_steps", 50) or 50)
-        chunk_cap = int(getattr(self.policy.config, "chunk_size", 50) or 50)
-        self._action_chunk_steps = max(1, min(self._action_chunk_steps, chunk_cap))
-
-    def _build_processors_from_stats(self, stats: dict[str, dict[str, Any]], tokenizer_dir: Path | None):
-        from lerobot.policies.pi05.processor_pi05 import Pi05PrepareStateTokenizerProcessorStep
-        from lerobot.processor.batch_processor import AddBatchDimensionProcessorStep
-        from lerobot.processor.converters import (
-            batch_to_transition,
-            policy_action_to_transition,
-            transition_to_batch,
-            transition_to_policy_action,
-        )
-        from lerobot.processor.device_processor import DeviceProcessorStep
-        from lerobot.processor.normalize_processor import (
-            NormalizerProcessorStep,
-            UnnormalizerProcessorStep,
-        )
-        from lerobot.processor.pipeline import PolicyProcessorPipeline
-        from lerobot.processor.rename_processor import RenameObservationsProcessorStep
-        from lerobot.processor.tokenizer_processor import TokenizerProcessorStep
-        from transformers import AutoTokenizer
-
-        cfg = self.policy.config
-        if tokenizer_dir is not None:
-            tokenizer = AutoTokenizer.from_pretrained(str(tokenizer_dir), local_files_only=True)
-            tokenizer_step = TokenizerProcessorStep(
-                tokenizer=tokenizer,
-                max_length=cfg.tokenizer_max_length,
-                padding_side="right",
-                padding="max_length",
-            )
-        else:
-            tokenizer_step = TokenizerProcessorStep(
-                tokenizer_name=_PALIGEMMA_REPO_ID,
-                max_length=cfg.tokenizer_max_length,
-                padding_side="right",
-                padding="max_length",
-            )
-        pre_steps = [
-            RenameObservationsProcessorStep(rename_map={}),
-            AddBatchDimensionProcessorStep(),
-            NormalizerProcessorStep(
-                features={**cfg.input_features, **cfg.output_features},
-                norm_map=cfg.normalization_mapping,
-                stats=stats,
-            ),
-            Pi05PrepareStateTokenizerProcessorStep(max_state_dim=cfg.max_state_dim),
-            tokenizer_step,
-            DeviceProcessorStep(device=str(self.device)),
-        ]
-        post_steps = [
-            UnnormalizerProcessorStep(
-                features=cfg.output_features,
-                norm_map=cfg.normalization_mapping,
-                stats=stats,
-            ),
-            DeviceProcessorStep(device="cpu"),
-        ]
-        pre = PolicyProcessorPipeline(
-            steps=pre_steps,
-            name="policy_preprocessor",
-            to_transition=batch_to_transition,
-            to_output=transition_to_batch,
-        )
-        post = PolicyProcessorPipeline(
-            steps=post_steps,
-            name="policy_postprocessor",
-            to_transition=policy_action_to_transition,
-            to_output=transition_to_policy_action,
-        )
-        return pre, post
-
-    def _infer_action_stat_dim(self) -> int | None:
-        for step in self.postprocessor.steps:
-            tensor_stats = getattr(step, "_tensor_stats", None)
-            if not isinstance(tensor_stats, dict):
-                continue
-            action_stats = tensor_stats.get("action")
-            if not isinstance(action_stats, dict):
-                continue
-            for name in ("q01", "mean", "min", "max"):
-                value = action_stats.get(name)
-                if torch.is_tensor(value) and value.ndim > 0:
-                    return int(value.shape[-1])
-        return None
-
-    def _build_camera_mapping(self) -> None:
-        rename_map = self._rename_map
         reverse_rename = {target: source for source, target in rename_map.items()}
+
         visual_keys = [
             key
             for key, feature in self.policy.config.input_features.items()
             if _feature_type(feature) == "VISUAL"
         ]
-        fallback_cameras = ["cam_head", "cam_left_wrist", "cam_right_wrist", "cam_third_view"]
-        explicit_cameras = self.model_cfg.get("cameras") or os.environ.get("LEROBOT_PI05_CAMERAS")
-        if isinstance(explicit_cameras, str):
-            explicit_cameras = [
-                item.strip() for item in explicit_cameras.split(",") if item.strip()
-            ]
-        elif isinstance(explicit_cameras, (list, tuple)):
-            explicit_cameras = [str(item).strip() for item in explicit_cameras if str(item).strip()]
-        else:
-            explicit_cameras = []
+        explicit_cameras = _clean_cameras(
+            self.model_cfg.get("cameras") or os.environ.get("LEROBOT_PI05_CAMERAS")
+        )
+
         self._image_map: list[tuple[str, str]] = []
         for index, target_key in enumerate(visual_keys):
+            if "empty_camera" in target_key.lower():
+                continue
             source_key = reverse_rename.get(target_key, target_key)
-            camera = None
-            if index < len(explicit_cameras):
-                camera = explicit_cameras[index]
+            camera = explicit_cameras[index] if index < len(explicit_cameras) else None
             if camera is None:
                 camera = _camera_for_key(target_key) or _camera_for_key(source_key)
-            if camera is None and index < len(fallback_cameras):
-                camera = fallback_cameras[index]
+            if camera is None and index < len(_FALLBACK_CAMERAS):
+                camera = _FALLBACK_CAMERAS[index]
             if camera is None:
-                print(
-                    f"[Lerobot_Pi05][WARN] cannot map visual feature '{target_key}' to a RoboTwin camera; skipped",
-                    flush=True,
+                raise RuntimeError(
+                    f"Cannot map visual feature '{target_key}' to a RoboTwin camera; "
+                    "pass --cameras in the same order as checkpoint VISUAL features."
                 )
-                continue
             self._image_map.append((source_key, camera))
+
+        if not self._image_map:
+            raise RuntimeError(f"Checkpoint has no usable VISUAL input features: {self.model_dir}")
         print(
             f"[Lerobot_Pi05] camera mapping: {self._image_map}, "
             f"rename_map={rename_map or '{}'}",
@@ -681,20 +379,27 @@ class Model(ModelTemplate):
             self.robot_action_dim_info,
             source_type="obs",
         ).astype(np.float32)
+
         vision = obs.get("vision", {}) or {}
         images: dict[str, np.ndarray] = {}
         for source_key, camera in self._image_map:
-            camera_obs = vision.get(camera)
+            candidates = (camera, camera.removeprefix("cam_"), f"cam_{camera}")
+            camera_obs = next((vision[name] for name in candidates if name in vision), None)
             if camera_obs is None:
-                continue
+                raise KeyError(
+                    f"Observation missing camera '{camera}' required by '{source_key}' "
+                    f"(available: {sorted(vision)})"
+                )
             image = camera_obs.get("color") if isinstance(camera_obs, dict) else camera_obs
             if image is None:
-                continue
+                raise KeyError(f"Camera '{camera}' has no color field")
             images[source_key] = _rotations_to_rgb(image)
+
+        instruction = obs.get("instruction") or self._case_meta.get("instruction") or ""
         return {
             "state": state,
             "images": images,
-            "instruction": obs.get("instruction") or "",
+            "instruction": instruction,
         }
 
     def _predict(self, observation: dict[str, Any] | None = None) -> np.ndarray:
@@ -702,51 +407,42 @@ class Model(ModelTemplate):
         if observation is None:
             raise AssertionError("update_obs or update_obs_batch first!")
 
-        raw_obs: dict[str, Any] = {"observation.state": observation["state"]}
+        state = np.asarray(observation["state"], dtype=np.float32)
+        if state.ndim != 1:
+            raise RuntimeError(f"Expected a single 1-D state vector, got shape {state.shape}")
+        raw_obs: dict[str, Any] = {
+            "observation.state": torch.from_numpy(np.ascontiguousarray(state)),
+            "task": str(observation.get("instruction") or ""),
+        }
         for key, image in observation["images"].items():
-            raw_obs[key] = image
+            rgb = _rotations_to_rgb(image)
+            # pi05 applies the [-1, 1] conversion internally, so [0, 1] float input is required.
+            raw_obs[key] = torch.from_numpy(rgb).permute(2, 0, 1).float().div_(255.0)
 
-        from lerobot.policies.utils import prepare_observation_for_inference
-
-        batch = prepare_observation_for_inference(
-            raw_obs,
-            self.device,
-            task=observation.get("instruction") or "",
-            robot_type="aloha_agilex",
-        )
         with torch.inference_mode():
-            processed = self.preprocessor(batch)
-            actions = self.policy.predict_action_chunk(processed)
-            expected_dim = self._action_stat_dim or self.action_dim
-            if actions.ndim != 3:
-                raise RuntimeError(f"Unexpected action chunk shape from PI05: {tuple(actions.shape)}")
-            if actions.shape[-1] > expected_dim:
-                actions = actions[..., :expected_dim]
-            elif actions.shape[-1] < expected_dim:
+            batch = self.preprocessor(raw_obs)
+            chunk = self.policy.predict_action_chunk(batch)
+            if chunk.ndim != 3 or chunk.shape[0] != 1:
+                raise RuntimeError(f"Unexpected action chunk shape from PI05: {tuple(chunk.shape)}")
+            if chunk.shape[-1] != self._policy_action_dim:
                 raise RuntimeError(
-                    f"PI05 predicted action dim {actions.shape[-1]} < expected {expected_dim}"
+                    f"PI05 predicted action dim {chunk.shape[-1]} != expected {self._policy_action_dim}"
                 )
-            actions = self.postprocessor(actions)
+            selected = chunk[:, : self._action_chunk_steps]
+            restored = self.postprocessor(selected)[0].detach().to("cpu", dtype=torch.float32).numpy()
 
-        if torch.is_tensor(actions):
-            action_array = actions.detach().to("cpu", dtype=torch.float32).numpy()
-        else:
-            action_array = np.asarray(actions, dtype=np.float32)
-        if action_array.ndim == 3:
-            if action_array.shape[0] != 1:
-                raise RuntimeError(f"Unexpected batched action chunk shape: {action_array.shape}")
-            action_array = action_array[0]
-        elif action_array.ndim == 1:
-            action_array = action_array.reshape(1, -1)
-        action_array = np.ascontiguousarray(action_array[: self._action_chunk_steps], dtype=np.float32)
+        action_array = np.ascontiguousarray(restored, dtype=np.float32)
+        if action_array.ndim != 2 or action_array.shape[-1] != self._policy_action_dim:
+            raise RuntimeError(f"Unexpected restored action shape: {action_array.shape}")
+        if not np.isfinite(action_array).all():
+            raise RuntimeError("PI05 produced non-finite actions")
 
         if not self._episode_printed:
             self._episode_printed = True
             print(
                 f"[Lerobot_Pi05] first action chunk shape={tuple(action_array.shape)} "
                 f"dim={action_array.shape[-1]} device={self.device} dtype={self.policy.config.dtype} "
-                f"state_dim={int(observation['state'].shape[-1])} "
-                f"images={list(observation['images'].keys())}",
+                f"state_dim={int(state.shape[-1])} images={list(observation['images'].keys())}",
                 flush=True,
             )
         return action_array
@@ -758,10 +454,7 @@ class Model(ModelTemplate):
     def get_action_batch(self, env_idx_list: list[int] | None = None, **kwargs: Any):
         if self._observation_batch is None:
             return [self.get_action(**kwargs)]
-        results = []
-        for observation in self._observation_batch:
-            results.append([row for row in self._predict(observation)])
-        return results
+        return [[row for row in self._predict(observation)] for observation in self._observation_batch]
 
     def on_trial_end(self, trial_metadata: dict[str, Any] | None = None) -> None:
         metadata = dict(trial_metadata or {})

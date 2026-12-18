@@ -64,19 +64,15 @@ resolve_lerobot_python() {
     for py in "${candidates[@]}"; do
         if [[ -n "${py}" && -x "${py}" ]]; then
             if "${py}" -c '
+import re
 import sys
 import torch
-import lerobot.policies.pi05  # noqa: F401
-import transformers
-ver = transformers.__version__
-ok = ver == "4.53.2"
-if not ok:
-    try:
-        from transformers.models.siglip import check
-        ok = bool(check.check_whether_transformers_replace_is_installed_correctly())
-    except Exception:
-        ok = False
-if not ok:
+import lerobot
+from lerobot.policies.factory import make_pre_post_processors  # noqa: F401
+from lerobot.policies.pi05.configuration_pi05 import PI05Config  # noqa: F401
+from lerobot.policies.pi05.modeling_pi05 import PI05Policy  # noqa: F401
+match = re.match(r"^(\d+)\.(\d+)\.(\d+)", lerobot.__version__)
+if not match or tuple(int(x) for x in match.groups()) < (0, 7, 1):
     sys.exit(1)
 ' >/dev/null 2>&1; then
                 echo "${py}"
@@ -90,7 +86,7 @@ if not ok:
 if ! PYTHON_BIN="$(resolve_lerobot_python)"; then
     echo "[SERVER][ERROR] No Python environment with torch + lerobot found." >&2
     echo "[SERVER][ERROR] Set LEROBOT_PI05_PYTHON=/path/to/python (or LEROBOT_PI05_VENV=/path/to/venv)." >&2
-    echo "[SERVER][ERROR] The environment must provide PyTorch for your GPU (CUDA or ROCm), lerobot>=0.4.4 and transformers==4.53.2 (the adapter auto-applies the bundled transformers patches)." >&2
+    echo "[SERVER][ERROR] The environment must provide PyTorch for your GPU (CUDA or ROCm) and lerobot>=0.7.1 (stock PI05Policy + make_pre_post_processors). No transformers patch is required." >&2
     exit 1
 fi
 
@@ -115,6 +111,7 @@ OVERRIDES=(
     "policy_name=${policy_name}"
     "action_type=${action_type}"
     "action_dim=${action_dim}"
+    "protocol=legacy_tcp"
 )
 
 append_env_override() {

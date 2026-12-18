@@ -150,6 +150,8 @@ class Base_Task(gym.Env):
                 except:
                     print(f"{self.task_name} not in step limit file, set to 1000")
                     self.step_lim = 1000
+            if os.environ.get("EVAL_STEP_LIMIT"):
+                self.step_lim = int(os.environ["EVAL_STEP_LIMIT"])
 
         # info
         self.info = dict()

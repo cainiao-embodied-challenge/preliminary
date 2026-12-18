@@ -9,11 +9,12 @@ The entry runs 40 episodes over the four parcel scenes:
     the provided collection seeds, with scripted-expert validation
     (expert_check=true) so unsolvable layouts are skipped and replaced.
 
-Inference uses the pure LeRobot (PyTorch) PI05 adapter
-(XPolicyLab/policy/Lerobot_Pi05) and works on both NVIDIA CUDA and AMD ROCm
+Inference uses the stock LeRobot 0.7.x PI05 API
+(PI05Policy.from_pretrained + make_pre_post_processors) via
+XPolicyLab/policy/Lerobot_Pi05 and works on both NVIDIA CUDA and AMD ROCm
 environments. Only the Python standard library is required to launch this
 script; it auto-detects the simulator conda env, a policy Python environment
-with torch + lerobot, and available GPUs.
+with torch + lerobot 0.7.x, and available GPUs.
 
 Instructions are generated per episode seed from the same seen/unseen wording
 generator as data collection (default seen) unless a fixed prompt override is
@@ -62,23 +63,21 @@ EPISODE_RE = re.compile(
 )
 
 PROBE_POLICY_PY = r"""
+import re
 import sys
 import torch
-import lerobot.policies.pi05  # noqa: F401
+import lerobot
 import transformers
-ver = transformers.__version__
-ok = ver == "4.53.2"
-if not ok:
-    try:
-        from transformers.models.siglip import check
-        ok = bool(check.check_whether_transformers_replace_is_installed_correctly())
-    except Exception:
-        ok = False
-if not ok:
+from lerobot.policies.factory import make_pre_post_processors  # noqa: F401
+from lerobot.policies.pi05.configuration_pi05 import PI05Config  # noqa: F401
+from lerobot.policies.pi05.modeling_pi05 import PI05Policy  # noqa: F401
+match = re.match(r"^(\d+)\.(\d+)\.(\d+)", lerobot.__version__)
+if not match or tuple(int(x) for x in match.groups()) < (0, 7, 1):
     sys.exit(1)
 print(f"torch={torch.__version__} cuda={torch.cuda.is_available()} "
       f"cuda_version={getattr(torch.version, 'cuda', None)} "
-      f"hip={getattr(torch.version, 'hip', None)} transformers={ver}")
+      f"hip={getattr(torch.version, 'hip', None)} "
+      f"lerobot={lerobot.__version__} transformers={transformers.__version__}")
 """
 
 
@@ -118,14 +117,14 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--inference-seed", type=int, default=None,
                         help="Base seed passed to the policy server (default: 0)")
     parser.add_argument("--norm-stats", type=Path, default=None,
-                        help="Override normalization stats JSON")
+                        help="Rejected by the LeRobot 0.7.x adapter (checkpoint postprocessor is authoritative)")
     parser.add_argument("--tokenizer-path", type=Path, default=None,
-                        help="Local PaliGemma tokenizer directory (offline)")
+                        help="Deprecated: LeRobot 0.7.x uses the tokenizer bundled with the checkpoint")
     parser.add_argument("--device", default=None,
                         help="Policy device override: auto|cuda|cuda:0|cpu|mps")
     parser.add_argument("--cameras", default=None,
                         help="Comma-separated RoboTwin cameras matching policy visual inputs "
-                             "(default: cam_head,cam_left_wrist,cam_right_wrist)")
+                             "(default: first three; extra checkpoint VISUAL features are auto-filled)")
     parser.add_argument("--instruction-type", choices=INSTRUCTION_TYPES, default=None,
                         help="Instruction mode when no prompt override is given: seen (default; "
                              "generated per episode seed from the same wording pool as data "
@@ -138,7 +137,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--eval-env-conda-env", default=None,
                         help="Simulation conda env name (default: auto-detect)")
     parser.add_argument("--policy-env", default=None,
-                        help="Policy Python env: venv dir, python binary, conda env name, or auto")
+                        help="Policy Python env: conda env name, python binary, env dir, or auto")
     parser.add_argument("--fixed-episodes", type=int, default=None,
                         help="Fixed episodes per scene, 0-5 (default: 5)")
     parser.add_argument("--random-episodes", type=int, default=None,
@@ -563,8 +562,8 @@ def detect_policy_python(
     raise ParamError(
         "[ERROR] no Python environment with torch + lerobot (PI05-compatible) found.\n"
         "        Set LEROBOT_PI05_PYTHON=/path/to/python (or LEROBOT_PI05_VENV=/path/to/venv).\n"
-        "        The environment needs PyTorch matching the GPU (CUDA or ROCm), "
-        "lerobot>=0.4.4 and transformers==4.53.2."
+        "        The environment needs PyTorch matching the GPU (CUDA or ROCm) and "
+        "lerobot>=0.7.1 (stock PI05Policy + make_pre_post_processors)."
     )
 
 
