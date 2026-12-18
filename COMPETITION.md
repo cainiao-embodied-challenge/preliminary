@@ -51,8 +51,8 @@
   - `cam_head`：头部 D435
   - `cam_left_wrist` / `cam_right_wrist`：左右腕 D435_Wide90
   - `cam_third_view`：第三视角 D435_Wide75
-- **进入训练与推理模型输入的只有 3 路：`cam_head`、`cam_left_wrist`、`cam_right_wrist`**。
-- 第三视角 `cam_third_view` 仅用于人工观测/回放/排查，不参与训练，也不会送入策略。详见 `induction/docs/CAMERA_USAGE.md`。
+- 采集数据与 LeRobot v3 数据集保留全部 4 路；模型实际输入由 checkpoint `config.json` 的 VISUAL `input_features` 决定：3 路 checkpoint 只用 `cam_head/cam_left_wrist/cam_right_wrist`，4 路 checkpoint 额外使用由固定 `front_camera` 提供的 `cam_third_view`。
+- 评测客户端的 `front_camera → cam_third_view` 映射与数据转换一致；详见 `induction/docs/CAMERA_USAGE.md`。
 
 #### 2.1.4 成功判定
 
@@ -84,7 +84,7 @@
 #### 2.2.3 相机与指令
 
 - 相机：头部 D435 + 手腕 D435，分辨率 320×240。
-- 数据集中相机字段名为 `observation.images.cam_high`、`cam_left_wrist`、`cam_right_wrist`；评测协议中三路相机名为 `cam_head`、`cam_left_wrist`、`cam_right_wrist`（`cam_high` 即头部相机）。
+- 数据集中相机字段名为 `observation.images.cam_high`、`cam_left_wrist`、`cam_right_wrist`，若保留第四路则为 `cam_third_view`（来自固定 `front_camera`）；评测协议中相机名为 `cam_head`、`cam_left_wrist`、`cam_right_wrist`、`cam_third_view`（`cam_high` 即头部相机）。
 - 指令模板位于 `sorting/description/task_instruction/<task>.json`，`seen` 模板与训练数据集 task 文本**逐字一致**，另提供 `unseen` 同义改写用于泛化测试。
 - 评测默认指令（与训练数据集 task 文本逐字一致；四个场景的目标**颜色与件数均已固定，不是任意颜色/件数**，模型按指令执行即可）：
   - `crate_transfer_by_instruction`：`Move the red cans from the left crate to the right crate.` —— 场景固定为 **1 个红色罐**，其余共 3 个异色货物留原处（指令文本统一复用数据集任务文本的复数措辞，与训练时模型所见语言输入一致）
@@ -222,13 +222,13 @@ oss_export_20261217/
 
 | 场景 | 官方数据集 | 数据量 | 观测/动作 | 相机字段 |
 |---|---|---|---|---|
-| 供包 | 4 个（见上） | 每任务 50 条 episode（采集成功快照） | `observation.state` / `action` 均 `[14]`（float32，关节 + 夹爪） | `cam_high`、`cam_left_wrist`、`cam_right_wrist`、`cam_third_view`（仅前三路输入模型） |
-| 分拣 | 4 个（见上） | 每任务 80 条 episode | `observation.state` / `action` 均 `[14]`（float32，关节 + 夹爪） | `cam_high`、`cam_left_wrist`、`cam_right_wrist` |
+| 供包 | 4 个（见上） | 每任务 50 条 episode（采集成功快照） | `observation.state` / `action` 均 `[14]`（float32，关节 + 夹爪） | `cam_high`、`cam_left_wrist`、`cam_right_wrist`、`cam_third_view`（按 checkpoint VISUAL 特征选择送入） |
+| 分拣 | 4 个（见上） | 每任务 80 条 episode | `observation.state` / `action` 均 `[14]`（float32，关节 + 夹爪） | `cam_high`、`cam_left_wrist`、`cam_right_wrist`（如数据集/ckpt 含 `cam_third_view` 也支持） |
 | 码托 | 4 个（`T1`~`T4`） | 以 `meta/info.json` 为准 | `observation.state` / `action` 均 7 维（6 关节 + 吸盘二元），含 `tcp_pose` | `head`、`wrist`、`overview`（`cam_third_view`）三路 RGB，**无深度**（本包标准） |
 
 说明：
 - 官方分拣数据集中 `crate_transfer_by_instruction` 目标为**红色罐**、`shelf_pick_by_instruction` 目标为**黄色圆柱**，与评测默认指令/目标颜色锁定保持一致。
-- 供包与分拣训练/推理输入协议为 `action_type=joint`（14 维）、`frequency=30`、三路相机；具体以 `induction/docs/EVAL_CONTRACT.md`、`sorting/docs/EVAL_CONTRACT.md` 与 `templates/infer_params.yaml` 为准。
+- 供包与分拣训练/推理输入协议为 `action_type=joint`（14 维）、`frequency=30`，默认三路相机，支持 checkpoint 自动使用第四路 `cam_third_view`（来自固定 `front_camera`）；具体以 `induction/docs/EVAL_CONTRACT.md`、`sorting/docs/EVAL_CONTRACT.md` 与 `templates/infer_params.yaml` 为准。
 - 码托训练/推理输入协议为 `action_type=joint`（7 维：6 关节 + 吸盘二元）、`frequency=10`（仿真控制 60Hz，STRIDE=6）、三路 RGB 相机 head/wrist/overview（**无深度**）；具体以 `palletizing/docs/EVAL_CONTRACT.md` 与 `palletizing/templates/infer_params.yaml` 为准。
 
 ### 3.2 自行采集数据
@@ -299,6 +299,8 @@ python scripts/collect_data.py shelf_seed_by_color shelf_seed_by_color_cam
 #### 3.2.4 码托数据采集与转换
 
 码托仿真/采集/演示/分片合并使用 `RoboTwin_py310`（Python 3.10，关键包：`sapien`、`mplib`、`transforms3d`、`numpy`、`h5py`、`pyyaml`、`Pillow`、`flask`、`opencv-python`、`open3d`）；native → LeRobot v3.0 转换使用 `lerobot-py312`（Python 3.12 + 官方 `lerobot` SDK，硬性要求 SDK 写出 `CODEBASE_VERSION == 'v3.0'`）。两套环境 ABI 互斥，按用途分开使用。
+
+> GPU 后端统一切换：`ROBOTWIN_GPU_PROFILE=amd|nvidia|auto`。AMD 使用 MPLib + SAPIEN 默认光栅化，NVIDIA 使用 CuRobo + RT；AMD 无需安装 CuRobo。
 
 ```bash
 cd palletizing/
@@ -371,7 +373,7 @@ $PY312 scripts/convert_pallet_v3_lerobot.py --task T1 --preview 5 --no-depth --o
    - `policy_preprocessor.json`、`policy_postprocessor.json`：观测/动作预处理器与后处理器配置；
    - `inference.yaml`：推理参数说明/配置（参考 `induction/templates/inference.yaml` 与 `templates/infer_params.yaml`，填写协议、观测相机、动作类型、频率、chunk 大小、归一化、dtype、设备等）。
    > 若训练所用 LeRobot 版本同时产出 `policy_preprocessor.safetensors` / `policy_postprocessor.safetensors`，建议一并放入 `models/`，确保评测入口 `--model-path` 可直接加载。
-4. **推理框架**：官方评测框架 `XPolicyLab` 内置 `Lerobot_Pi05` 适配器，使用纯 LeRobot / PyTorch 加载 π0.5 checkpoint（兼容 NVIDIA CUDA 与 AMD ROCm）；默认自动探测环境（`torch` + `lerobot>=0.4.4` + `transformers==4.53.2` 或已装兼容补丁），也可通过 `LEROBOT_PI05_PYTHON`、`--policy-env`、`--eval-env-conda-env` 指定。
+4. **推理框架**：官方评测框架 `XPolicyLab` 内置 `Lerobot_Pi05` 适配器，统一使用 stock LeRobot 0.7.x（`PI05Policy.from_pretrained` + `make_pre_post_processors`，transformers 5.x，无补丁；checkpoint 自带 processor/tokenizer）加载 π0.5 checkpoint，兼容 NVIDIA CUDA 与 AMD ROCm；内置评测链路使用 `legacy_tcp`。入口自动探测 conda 仿真环境与策略环境，也可通过 `LEROBOT_PI05_PYTHON`、`--policy-env`、`--eval-env-conda-env` 指定。
 5. **固定部分不得修改**：仿真环境（`envs/`、`env_cfg/`、`description/`、`assets/`、`seeds/`）、官方采集/评测脚本（`scripts/`）及 `XPolicyLab/` 由官方仓库提供；选手提交的 `code/` 为自研训练/推理/复现代码，评测以官方未修改的代码与测试案例为准。
 
 ---
@@ -442,9 +444,9 @@ bash scripts/eval_submission.sh --model-path <LeRobot_PI05_ckpt_dir> \
 ```
 
 - `--model-path`：LeRobot checkpoint 目录（`config.json` + `model.safetensors` + processor 配置），或包含 `pretrained_model/` / `checkpoints/...` 的父目录（自动查找）。提交包中可直接指向 `parcel_induction/models`（需确保其内容可直接被 LeRobot 加载）。
-- 默认协议：`action_type=joint`（14 维）、`frequency=30`、三路相机 `cam_head/cam_left_wrist/cam_right_wrist`。
+- 默认协议：`action_type=joint`（14 维）、`frequency=30`、默认三路相机 `cam_head/cam_left_wrist/cam_right_wrist`（checkpoint 含第四路时自动补入来自固定 `front_camera` 的 `cam_third_view`）。
 - 默认提示词：`instruction_type=seen`，每个 episode 按 seed 用与 `scripts/collect_data.py` 同源的 `generate_episode_instructions` 现场生成；可选 `unseen`；可用 `prompts` / `--prompt` 固定覆盖部分或全部场景。
-- 可覆盖参数：`dtype`（`auto|bf16|fp32`）、`action_chunk_steps`（0=checkpoint 默认）、`inference_seed`、`random_seed`、`norm_stats`、`tokenizer_path`、`cameras`、`gpus` 等，详见 `induction/templates/infer_params.yaml`。
+- 可覆盖参数：`dtype`（`auto|bf16|fp32`）、`action_chunk_steps`（0=checkpoint 默认）、`inference_seed`、`random_seed`、`cameras`、`gpus` 等；`norm_stats` / `tokenizer_path` 保持 `null`（checkpoint 自带 processor/tokenizer 为权威），详见 `induction/templates/infer_params.yaml`。
 - 输出：`induction/eval_result/eval_submission/<时间戳>/summary.json`、`summary.txt`（分场景 fixed/random/total 成功数、完成数、成功率、实际评测 seeds）与逐场景日志 `scenes/<task>/{fixed,random}/eval.log`；退出码非 0 表示有场景失败或未跑满。
 
 #### 分拣
@@ -461,13 +463,13 @@ bash scripts/eval_submission.sh --model-path <LeRobot_PI05_ckpt_dir> \
   --dtype bf16 --action-chunk-steps 25 --gpus 0
 ```
 
-- 默认协议：`action_type=joint`（14 维）、`frequency=30`、三路相机 `cam_head/cam_left_wrist/cam_right_wrist`。
+- 默认协议：`action_type=joint`（14 维）、`frequency=30`、默认三路相机 `cam_head/cam_left_wrist/cam_right_wrist`（checkpoint 含第四路时自动补入来自固定 `front_camera` 的 `cam_third_view`）。
 - 默认四场景指令与训练数据集措辞逐字一致，且 `crate_transfer_by_instruction` / `shelf_pick_by_instruction` 自动注入固定目标颜色（红色罐 / 黄色圆柱）；可用 `prompts` 等参数覆盖，详见 `sorting/templates/infer_params.yaml`。
 - 输出：`sorting/eval_result/eval_submission/<时间戳>/summary.json`、`summary.txt` 与 `scenes/<task>/{fixed,random}/eval.log`。
 
 #### 码托
 
-> 前提：仿真侧 `RoboTwin_py310`（sapien 3.0.0b1），策略侧 `lerobot-py312`（torch + lerobot>=0.7.1 PI05，stock transformers 5.x）+ GPU；评测前执行 `pip install -e palletizing/XPolicyLab`。模型权重不随包发布，需自备 LeRobot PI05 微调 checkpoint。
+> 前提：仿真侧 `RoboTwin_py310`（sapien 3.0.1），策略侧 `lerobot-py312`（torch + lerobot>=0.7.1 PI05，stock transformers 5.x）+ GPU；评测前执行 `pip install -e palletizing/XPolicyLab`。模型权重不随包发布，需自备 LeRobot PI05 微调 checkpoint。
 
 ```bash
 cd palletizing

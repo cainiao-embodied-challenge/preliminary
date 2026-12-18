@@ -61,7 +61,7 @@ prompts:
 
 # 运行环境（通常无需填写，入口自动探测）
 # gpus: "0"                          # 逗号分隔 GPU id；默认自动探测 CUDA/ROCm 可见卡
-# eval_env_conda_env: "RoboTwin_py310" # 仿真 conda 环境（sapien 3.0.0b1）；默认自动探测
+# eval_env_conda_env: "RoboTwin_py310" # 仿真 conda 环境（sapien 3.0.1）；默认自动探测
 # policy_env: "lerobot-py312"         # 策略 Python 环境；或设 LEROBOT_PI05_PYTHON
 #
 # ROCm / AMD Radeon Pro 7900 48G（gfx1100）：

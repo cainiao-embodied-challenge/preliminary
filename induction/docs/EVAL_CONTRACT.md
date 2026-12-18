@@ -22,7 +22,9 @@ XPolicyLab 精简框架 / templates）。
 策略运行框架（精简）随本仓库提供：`induction/XPolicyLab/`，只保留框架代码与 `policy/demo_policy`
 模板，不含其他策略实现与权重。策略入口约定：`induction/XPolicyLab/policy/<policy_name>/eval.sh`；
 或远端 server（`--policy-server-ip/--policy-server-port`）。
-连接协议：legacy TCP `client_server.model_client.ModelClient(host, port)` 或 websocket `client_server.ws.WsModelClient`。
+连接协议：框架同时支持 legacy TCP (`client_server.tcp.model_client.ModelClient`) 和 websocket
+(`client_server.ws.WsModelClient`)；内置 `Lerobot_Pi05` 一键评测统一走 `legacy_tcp`，因为
+`lerobot312` conda 环境不安装 websockets/msgpack，server/client 由启动脚本自动对齐。
 策略生命周期接口：`reset` / `prepare_policy_case(task_name, seed, instruction, action_type)` / `get_action` / `notify_trial_end(task_name, seed, success)`。
 
 ### 1.2 观测（policy 收到的，`data_format_version: v1.0`）
@@ -36,7 +38,7 @@ XPolicyLab 精简框架 / templates）。
     "cam_head":        {"color": "<H x W x 3 ndarray>", "shape": [H, W], "depth"?: ..., "intrinsic_matrix"?: ..., "extrinsics_matrix"?: ...},
     "cam_left_wrist":  {...},
     "cam_right_wrist": {...},
-    "cam_third_view":  {...}   // 若任务渲染第三视角；仅人工观测/回放，不进入默认训练与推理输入
+    "cam_third_view":  {...}   // 固定 front_camera；checkpoint VISUAL 特征需要时送入模型
   },
   "state": {
     "left_arm_joint_state": [6],
@@ -52,9 +54,11 @@ XPolicyLab 精简框架 / templates）。
 ```
 图像为 RGB，采集分辨率 320×240（cam_head: D435，wrist: D435_Wide90，third_view: D435_Wide75，
 见 `env_cfg/task_config/_camera_config.yml`，换机器必须用同一份配置）。
-注意：场景共采集 4 路画面，但**默认训练与推理只会使用前 3 路**
-（`cam_head / cam_left_wrist / cam_right_wrist`，对应 `templates/infer_params.yaml` 的 `cameras`），
-`cam_third_view` 仅用于人工观测/回放，不参与决策，详见 `docs/CAMERA_USAGE.md`。
+说明：场景采集 4 路画面，LeRobot 数据集可保留全部 4 路。评测客户端把固定 `front_camera`
+映射为 `cam_third_view`（与训练数据转换一致）；内置 `Lerobot_Pi05` 按 checkpoint 的 VISUAL
+`input_features` 决定是否送入该路：3 路 checkpoint 只送前三路，含 `cam_third_view` 的 4 路
+checkpoint 自动送入第四路。默认 `cameras` 列前三路，第四路按特征顺序自动补齐。详见
+`docs/CAMERA_USAGE.md`。
 
 ### 1.3 动作（policy 返回 action chunk）
 - `action_type = "joint"`（别名 `qpos`）：每步 14 维
@@ -101,10 +105,12 @@ XPolicyLab 精简框架 / templates）。
     不可解/不稳定 seed 自动跳过并由后续候选补足，直到每场景完成 5 条有效 episode。
     `summary` 只记录实际评测到的 seed 与成功率，不保存随机候选池文件。`--random-seed` 可复现本次
     随机批次，默认每次自动生成新的随机种子。
-- **推理框架**：统一使用纯 LeRobot（PyTorch）加载 LeRobot PI05 微调 checkpoint，模型架构来自
-  `https://huggingface.co/lerobot/pi05_base`（pi0.5）；不依赖 openpi/JAX/XLA，同时兼容 NVIDIA CUDA
-  与 AMD ROCm（自动检测设备，支持 bf16/fp32）。提交方无需配置环境，入口会自动探测仿真 conda
-  环境和带 torch+lerobot 的策略 Python 环境；必要时可用 `LEROBOT_PI05_PYTHON` 或 `--policy-env` 指定。
+- **推理框架**：统一使用 stock LeRobot 0.7.x（`PI05Policy.from_pretrained` +
+  `make_pre_post_processors`，transformers 5.x，无补丁）加载 PI05 微调 checkpoint，基座为
+  `https://huggingface.co/lerobot/pi05_base`；不依赖 openpi/JAX/XLA，兼容 NVIDIA CUDA 与 AMD
+  ROCm（bf16/fp32）。入口自动探测仿真 conda 环境（`robotwin`）和带 torch + LeRobot 0.7.x 的策略
+  conda 环境（`lerobot312`）；必要时可用 `LEROBOT_PI05_PYTHON`、`--policy-env`、
+  `--eval-env-conda-env` 指定。内置适配器与仿真客户端统一使用 `legacy_tcp`。
 - **一键入口**（只需提供模型路径，推理参数可选）：
   ```bash
   cd induction
@@ -114,12 +120,15 @@ XPolicyLab 精简框架 / templates）。
       --infer-params templates/infer_params.yaml \
       --dtype bf16 --action-chunk-steps 25 --gpus 0
   ```
-  模型路径需为 LeRobot 微调 checkpoint 目录（`config.json` + `model.safetensors` +
-  `policy_preprocessor.json` / `policy_postprocessor.json`）；也可指向包含 `pretrained_model/`
-  或 `checkpoints/...` 的父目录自动查找。`--infer-params` 支持 YAML/JSON（字段见
-  `templates/infer_params.yaml`，默认 `action_type=joint`(14 维)、`frequency=30`、三路相机
-  `cam_head/cam_left_wrist/cam_right_wrist`；提示词默认按 `instruction_type=seen` 为每个
-  episode 按其 seed 用与数据采集同源的生成逻辑现场生成，可选 `unseen`；也可用 `prompts` /
+  模型路径需为 LeRobot 0.7.x 微调 checkpoint 目录（`config.json` + `model.safetensors` +
+  `policy_preprocessor.json` / `policy_preprocessor_step_*.safetensors` +
+  `policy_postprocessor.json` / `policy_postprocessor_step_*.safetensors` + 自带 `tokenizer/`）；
+  也可指向包含 `pretrained_model/` 或 `checkpoints/...` 的父目录自动查找。`norm_stats` /
+  `tokenizer_path` 应保持 `null`（checkpoint 自带 processor/tokenizer 为权威）。
+  `--infer-params` 支持 YAML/JSON（字段见 `templates/infer_params.yaml`，默认 `action_type=joint`
+  (14 维)、`frequency=30`、默认三路相机 `cam_head/cam_left_wrist/cam_right_wrist`，checkpoint 含
+  `cam_third_view` 时自动补入来自固定 `front_camera` 的第四路；提示词默认按 `instruction_type=seen`
+  为每个 episode 按其 seed 用与数据采集同源的生成逻辑现场生成，可选 `unseen`；也可用 `prompts` /
   `--prompt` 显式固定覆盖）。输出目录默认
   `eval_result/eval_submission/<时间戳>/`，包含 `summary.json` / `summary.txt`、
   `scenes/<task>/{fixed,random}/eval.log`、`eval.args`；退出码非 0 表示有场景失败或未跑满。
@@ -129,12 +138,12 @@ XPolicyLab 精简框架 / templates）。
 - 底层单任务/调试入口（评测框架内部仍复用）：
   ```bash
   bash scripts/eval_policy.sh --bench_name RoboTwin --task_name <task> --task_config <cfg> \
-      --policy_name Lerobot_Pi05 --host <ip> --port <port> --protocol ws \
+      --policy_name Lerobot_Pi05 --host <ip> --port <port> --protocol legacy_tcp \
       --seed <seed> --test_num 1 --action_type joint --frequency 30
   ```
   或本地自测通用接口 `scripts/eval_parcel_suite.py`（`--mode fixed` 按采集 seed 复现；
   `--mode random` 现场采样并由专家预检过滤可解布局，详细参数见 `README.md`）。
-  评测前需在评测环境安装 `pip install -e induction/XPolicyLab`。
+  评测前在对应 conda 环境中安装 `python -m pip install -e induction/XPolicyLab`。
 
 ---
 

@@ -169,7 +169,7 @@ palletizing/
   官方 `lerobot` SDK（须写出 **v3.0**，即 `CODEBASE_VERSION == 'v3.0'`）、`datasets`、`av`、`h5py`、`numpy`、`opencv-python`。
   转换脚本**硬性拒绝**非 3.12 / 非 lerobot 环境，并校验 SDK 的 `CODEBASE_VERSION` 必须为 `v3.0`，否则不产出任何数据（详见 §7）。
 - **系统**：`ffmpeg`（面板总览 MP4 录制用；采集视频走 cv2，不强依赖 ffmpeg）
-- **渲染**：headless 服务器需 Vulkan/EGL ICD。`demo/palletizing_v3/runtime.py` 的 `prepare()` 会自动指向 sapien 自带的 `vulkan_library/nvidia_icd.json` 与 `10_nvidia.json`（当系统 ICD 缺失时）。
+- **渲染**：headless 服务器需 Vulkan/EGL ICD。`demo/palletizing_v3/runtime.py` 的 `prepare()` 在系统存在 `*radeon*.json` ICD 时保留系统 AMD/Mesa ICD；仅在 NVIDIA/AMD ICD 都缺失时才回退到 sapien 自带的 `nvidia_icd.json` 与 `10_nvidia.json`。
 - **GPU**：专家演示与采集为 CPU + 物理仿真，**不需要 GPU**（渲染走 Vulkan，可在 headless 跑）；LeRobot 转换亦为离线 CPU 处理，不需要 GPU。
 
 > §5/§6 的命令均在**本包根目录**（`palletizing/`）下、用 `RoboTwin_py310` 的 python 执行；§7 转换用 `lerobot-py312` 的 python。脚本以 `ROOT = Path(__file__).resolve().parents[1]` 定位根，故必须保持本目录结构。

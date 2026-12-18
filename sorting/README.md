@@ -30,7 +30,7 @@ sorting/
 ```
 
 ## 环境安装
-1. 建议 python 3.10 + NVIDIA GPU + driver 支持 Vulkan。
+1. 建议使用 conda 管理 Python 3.10 环境；支持 NVIDIA CUDA 或 AMD ROCm GPU（driver 需支持 Vulkan）。
 2. 安装 python 依赖:
    `pip install -r requirements.txt`
 3. 安装 vendored curobo(运动规划, 版本 0.7.8):
@@ -39,6 +39,9 @@ sorting/
    `python scripts/update_embodiment_config_path.py`
    (由 `assets/embodiments/aloha-agilex/curobo_*_tmp.yml` 模板生成 `curobo_left/right.yml`;
    curobo 要求绝对路径。其余命令也均在 sorting 根目录下执行。)
+
+> GPU 后端的统一切换：`export ROBOTWIN_GPU_PROFILE=amd` 自动使用 MPLib + SAPIEN 默认光栅化；`nvidia` 使用 CuRobo（已安装时）+ RT；默认 `auto` 会按 PyTorch HIP/CUDA 自动判断。AMD 服务器无需安装 CuRobo。`ROBOTWIN_PLANNER_BACKEND` 与 `ROBOTWIN_CAMERA_SHADER` 仍可做细粒度覆盖。依赖版本已使用 `sapien==3.0.1`。
+
 
 ## 复现验证
 ```
@@ -60,7 +63,9 @@ python scripts/collect_data.py shelf_seed_by_color shelf_seed_by_color_cam
 ```
 - 流程: 先仿真攒成功 seed(写入 `data/<cfg>/<task>/aloha_agilex/seed.txt` 与 `_traj_data/`),
   攒够 `episode_num`(当前 80)后统一回放存盘 hdf5 + mp4 + 语言指令。中断后重跑会读 seed.txt 自动续采。
-- 相机: 头部 D435 + 手腕 D435(型号定义在 `_camera_config.yml`, 320×240)。
+- 相机: 头部 D435 + 左右腕 D435 + 固定第三视角 `front_camera` D435（`_camera_config.yml`，320×240）。
+  采集与 LeRobot 数据集均保留这 4 路；评测端将 `front_camera` 映射为 `cam_third_view`，策略实际
+  使用哪些视觉输入由 checkpoint `config.json` 的 VISUAL `input_features` 决定（3 路或 4 路均可）。
 - 输出: `data/<cfg>/<task>/aloha_agilex/{data,video,instruction}/`, 每集指令写入
   `instruction/episode_<idx>.json`(seen 采样指令 + unseen 泛化指令)。
 - `seeds/<task>_seed.txt` 是训练时实际使用的 80 个 seed 快照; 如需按该快照重放,
@@ -123,9 +128,10 @@ aloha-agilex 双臂(aloha 6 自由度臂 + 夹爪, agilex 升降底盘), URDF/�
 ## 推理评测(接自己的策略)
 
 ### 一键评测入口（官方 20 固定 + 20 现场随机）
-提交方/用户只需提供 LeRobot PI05 微调 checkpoint 目录，推理框架固定使用纯 LeRobot（PyTorch，
-模型架构来自 `https://huggingface.co/lerobot/pi05_base`），兼容 NVIDIA CUDA 与 AMD ROCm，
-无需手动配置环境（自动探测仿真 conda 环境、策略 Python 环境与 GPU）：
+提交方/用户只需提供 LeRobot PI05 微调 checkpoint 目录，推理框架固定使用 stock LeRobot 0.7.x
+（`PI05Policy.from_pretrained` + `make_pre_post_processors`，transformers 5.x、无补丁；基座
+`https://huggingface.co/lerobot/pi05_base`），兼容 NVIDIA CUDA 与 AMD ROCm。入口自动探测仿真
+conda 环境、带 LeRobot 0.7.x 的策略 conda 环境与 GPU：
 ```bash
 cd sorting
 bash scripts/eval_submission.sh --model-path <LeRobot_PI05_ckpt_dir>
@@ -138,28 +144,30 @@ bash scripts/eval_submission.sh --model-path <LeRobot_PI05_ckpt_dir> \
   `policy_preprocessor.json/.safetensors` + `policy_postprocessor.json/.safetensors`），
   也可指向包含 `pretrained_model/` 或 `checkpoints/...` 的父目录自动查找。
 - 评测构成（共 40 条）：
-  - **固定 20 条（每场景 5 条，每次一致）**：各场景采集 80 seed 中索引 `0,10,20,30,40`：
-    shelf_seed_by_color `[0,11,21,33,43]`、sort_goods_from_shelf_into_crate `[0,10,20,30,40]`、
-    shelf_pick_by_instruction `[0,10,20,30,40]`、crate_transfer_by_instruction `[0,10,21,32,45]`；
+  - **固定 20 条（每场景 5 条，每次一致）**：按 `seeds/<task>_seed.txt` 快照取值：
+    shelf_seed_by_color `[0,84,21,32,42]`、sort_goods_from_shelf_into_crate `[0,10,20,30,40]`、
+    shelf_pick_by_instruction `[14,81,91,101,111]`、crate_transfer_by_instruction `[13,113,140,153,164]`（该场景索引 39 替代 40）；
   - **随机 20 条（每场景 5 条，每次现场随机生成）**：每次评测现场生成新候选 seed
     （排除四场景全部采集 seed、场景间不重复），先用脚本化专家 `play_once()` + `check_success()`
     预检可解性，不可解 seed 自动跳过并补足到 5 条；`summary` 只记录实际评测 seed 与成功率，
     不固化/不保存候选池（`--random-seed` 可复现本次随机批次，默认每次自动生成）。
-- 推理参数：默认 `action_type=joint`(14 维)、`frequency=30`、三路相机
-  `cam_head/cam_left_wrist/cam_right_wrist`、四场景固定指令；可覆盖 dtype(`auto|bf16|fp32`)、
-  `action_chunk_steps`（0=checkpoint 默认）、`inference_seed`、`random_seed`、`norm_stats`、
-  `tokenizer_path`、`cameras`、`prompts` 等，详见 `templates/infer_params.yaml`。
+- 推理参数：默认 `action_type=joint`(14 维)、`frequency=30`、默认三路相机
+  `cam_head/cam_left_wrist/cam_right_wrist`（checkpoint 含 `cam_third_view` 时自动补入第四路）、
+  四场景固定指令；可覆盖 dtype(`auto|bf16|fp32`)、`action_chunk_steps`（0=checkpoint 默认）、
+  `inference_seed`、`random_seed`、`cameras`、`prompts` 等。`norm_stats` / `tokenizer_path` 保持
+  `null`（LeRobot 0.7.x 使用 checkpoint 自带 processor/tokenizer），详见 `templates/infer_params.yaml`。
 - 输出：`eval_result/eval_submission/<时间戳>/summary.json`、`summary.txt`（分场景 fixed/random/total
   成功数、完成数、成功率、实际评测 seeds）与逐场景日志 `scenes/<task>/{fixed,random}/eval.log`；
   退出码非 0 表示有场景失败或未跑满。
-- 环境探测：默认自动寻找带 `torch` + `lerobot>=0.4.4` + `transformers==4.53.2`（或已装兼容补丁）的
-  Python 环境；也可用 `LEROBOT_PI05_PYTHON=/path/to/python`、`--policy-env` 或
-  `--eval-env-conda-env` 显式指定。
+- 环境探测：默认自动寻找带 `torch` + `lerobot>=0.7.1` 的 conda Python 环境
+  （stock `PI05Policy.from_pretrained` + `make_pre_post_processors`，transformers 5.x，无补丁）；
+  也可用 `LEROBOT_PI05_PYTHON=/path/to/python`、`--policy-env` 或
+  `--eval-env-conda-env` 显式指定。内置适配器与仿真客户端统一使用 `legacy_tcp`。
 
 底层策略运行框架与协议: `scripts/eval_policy_multitask.py` / `eval_policy_server.py` / `eval_policy.sh` /
 `eval_policy_xpolicylab.py`。仿真侧接口与官方 RoboTwin 一致(envs setup_demo/play_once)。
-`XPolicyLab/` 为精简版，包含 `policy/demo_policy` 模板与内置 `policy/Lerobot_Pi05/`（纯 LeRobot PI05
-适配器，含自动安装的 transformers 兼容补丁与离线处理器加载），提交方无需修改。
+`XPolicyLab/` 为精简版，包含 `policy/demo_policy` 模板与内置 `policy/Lerobot_Pi05/`（LeRobot 0.7.x
+stock PI05 适配器，直接加载 checkpoint 自带的 pre/post processor，传输 `legacy_tcp`），提交方无需修改。
 评测前先安装框架依赖: `pip install -e sorting/XPolicyLab`。
 
 ### 评测契约与提交包规范
