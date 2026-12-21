@@ -56,8 +56,6 @@ async function command(name, data = {}) {
 
 async function reset() {
   const data = {variant, seed: Number($('seed').value), driver: $('driver').value};
-  const chunkRaw = $('n_exec').value;
-  if (chunkRaw !== '') data.n_exec = Number(chunkRaw);
   const countRaw = $('count').value;
   if (countRaw !== '') data.count = Number(countRaw);
   if (['T1', 'T3'].includes(variant)) data.sku = $('sku').value;
@@ -225,7 +223,7 @@ function accept(next) {
   $('audit').textContent = JSON.stringify(next.audit, null, 2);
   const policy = next.policy;
   $('policy').textContent = !policy ? '未启用模型驱动' : JSON.stringify({
-    推理次数: policy.n_inferences, 控制步: policy.n_ticks, Chunk步数: policy.n_exec,
+    推理次数: policy.n_inferences, 控制步: policy.n_ticks,
     首次吸附tick: policy.first_seal_tick, 持箱tick: policy.seal_ticks,
     最大有效杯: policy.max_cups, 限位裁剪: policy.clip_count,
     推理间距正常: policy.infer_interval_ok, RGB字节失配: policy.rgb_mismatch,

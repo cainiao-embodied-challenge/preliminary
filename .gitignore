@@ -1,34 +1,5 @@
-# Local credentials and machine settings
-.env
-.env.*
-!.env.example
-*.pem
-*.key
-.aws/
 .DS_Store
-.idea/
-.vscode/
-
-# Python environments and caches
-.venv/
-venv/
 **/__pycache__/
-*.py[cod]
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
-*.egg-info/
-build/
-dist/
-
-# Local simulation/training output; publish large datasets via manifests or LFS
-/*/data/raw/
-/*/data/processed/
-/checkpoints/
-/outputs/
-/runs/
-/wandb/
-*.log
 
 # 压缩模型解压后的产物（由 setup_meshes.sh 生成）
 **/box2_Link.dae

@@ -15,7 +15,6 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from lerobot.configs.video import RGBEncoderConfig
 from lerobot.utils.constants import HF_LEROBOT_HOME
 from lerobot.datasets.lerobot_dataset import LeRobotDataset
 
@@ -50,11 +49,7 @@ CAMERA_CANDIDATES = {
 
 
 # ============================================================
-# Published v3.0 config (requires lerobot >= 0.7)
-#
-# 视频编码参数通过 LeRobotDataset.create(rgb_encoder=RGBEncoderConfig(...))
-# 传入；旧版 SDK 的 create(..., vcodec=...) 与 dataset._streaming_encoder
-# CRF 钩子均已移除。
+# Published v3.0 config: AV1 (libsvtav1), streaming, CRF 18
 # ============================================================
 
 @dataclasses.dataclass(frozen=True)
@@ -74,17 +69,16 @@ class DatasetConfig:
     # instead of relying on LeRobot's internal default of 30.
     streaming_encoding: bool = True
 
+    # libsvtav1: CRF. h264_nvenc: LeRobot 0.4.4 maps this to constqp qp.
+    video_crf: int | None = 18
+
     # Decoder. None keeps LeRobot's default decoder. It does not select the encoder.
     video_backend: str | None = None
 
-    # Encoder (RGBEncoderConfig).
-    # libsvtav1: AV1, CRF 18, preset 10 (SVT-AV1 v3 has no preset 12), g=2, yuv420p.
-    # h264_nvenc: NVIDIA H.264, rc=constqp, qp=video_crf, yuv420p. Not video_backend.
+    # Encoder.
+    # libsvtav1: AV1, CRF 18, preset 12, g=2, yuv420p.
+    # h264_nvenc: NVIDIA H.264, rc=constqp, qp=18, yuv420p. Not video_backend.
     vcodec: Literal["libsvtav1", "h264_nvenc"] = "libsvtav1"
-    video_crf: int | None = 18
-    preset: int | str | None = 10
-    g: int = 2
-    fast_decode: int = 0
 
 
 DEFAULT_DATASET_CONFIG = DatasetConfig()
@@ -612,37 +606,49 @@ def create_empty_dataset(
     if dataset_root.exists():
         shutil.rmtree(dataset_root)
 
-    rgb_encoder = (
-        RGBEncoderConfig(
-            vcodec=dataset_config.vcodec,
-            crf=dataset_config.video_crf,
-            g=dataset_config.g,
-            preset=dataset_config.preset,
-            fast_decode=dataset_config.fast_decode,
-        )
-        if dataset_config.use_videos
-        else None
-    )
-
     return LeRobotDataset.create(
         repo_id=repo_id,
         fps=fps,
         robot_type=robot_type,
         features=features,
+
         use_videos=dataset_config.use_videos,
+
         tolerance_s=dataset_config.tolerance_s,
+
         image_writer_processes=dataset_config.image_writer_processes,
         image_writer_threads=dataset_config.image_writer_threads,
+
         streaming_encoding=dataset_config.streaming_encoding,
         video_backend=dataset_config.video_backend,
-        rgb_encoder=rgb_encoder,
+        vcodec=dataset_config.vcodec,
     )
 
 
+def configure_video_encoding(dataset: Any, dataset_config: DatasetConfig) -> None:
+    if not dataset_config.use_videos:
+        return
+
+    streaming_encoder = getattr(dataset, "_streaming_encoder", None)
+
+    if streaming_encoder is None:
+        raise RuntimeError(
+            "Video CRF override requires LeRobot streaming_encoding=True, "
+            "but no streaming encoder was initialized."
+        )
+
+    streaming_encoder.crf = dataset_config.video_crf
+
+
 def finalize_dataset(dataset: Any) -> None:
-    # lerobot >=0.7: 必须显式 finalize() 才会写出 info.json/stats 与视频尾；
-    # 旧版的 stop_image_writer / meta._close_writer 已移除
-    dataset.finalize()
+
+    if hasattr(dataset, "stop_image_writer"):
+        dataset.stop_image_writer()
+
+    meta = getattr(dataset, "meta", None)
+
+    if meta is not None and hasattr(meta, "_close_writer"):
+        meta._close_writer()
 
 
 # ============================================================
@@ -911,6 +917,8 @@ def main():
 
         dataset_config=DEFAULT_DATASET_CONFIG,
     )
+
+    configure_video_encoding(dataset, DEFAULT_DATASET_CONFIG)
 
     failures = []
     total_success = 0

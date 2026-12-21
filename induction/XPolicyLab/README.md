@@ -463,7 +463,7 @@ from XPolicyLab.utils.process_data import (
 
 ### Official LeRobot conversion
 
-Many policies train on LeRobot datasets instead of the trajectory format above. `scripts/transform_lerobot_v30_format.py` is the official converter (LeRobot v3.0, target SDK lerobot >= 0.7).
+Many policies train on LeRobot datasets instead of the trajectory format above. `scripts/transform_lerobot_v21_format.py` and `scripts/transform_lerobot_v30_format.py` are the official converters — one per LeRobot dataset version, both emitting the same keys.
 
 <details>
 <summary>LeRobot format</summary>
@@ -485,7 +485,7 @@ Prepared LeRobot exports published for a benchmark — such as the `lerobot_v2.1
 <details>
 <summary>Running a conversion</summary>
 
-The script takes `<bench_name>.<task_name>.<env_cfg_type>` glob patterns, reads trajectories from `../data/` and robot dimensions from `../env_cfg/`, and merges every matched target into one dataset under `HF_LEROBOT_HOME/<repo_id>`. Run it from the repo root of a checkout that sits beside those two directories ([Quick Start](#-quick-start)).
+Both scripts take `<bench_name>.<task_name>.<env_cfg_type>` glob patterns, read trajectories from `../data/` and robot dimensions from `../env_cfg/`, and merge every matched target into one dataset under `HF_LEROBOT_HOME/<repo_id>`. Run them from the repo root of a checkout that sits beside those two directories ([Quick Start](#-quick-start)).
 
 ```bash
 # One robot, every task under it.
@@ -493,16 +493,16 @@ python scripts/transform_lerobot_v30_format.py "<bench_name>.*.<env_cfg_type>" -
 
 # Several robots merged, 50 episodes per task/env, downscaled.
 # Without --resolution the target size comes from the first source frame.
-python scripts/transform_lerobot_v30_format.py "<bench_name>.*.*" \
+python scripts/transform_lerobot_v21_format.py "<bench_name>.*.*" \
   --max_episode 50 --resolution 240x320
 ```
 
 - **`D` is padded, not per-robot.** Each arm is zero-padded to the widest dimensions among the matched targets, so one dataset can mix robots; `robot_type` is `unified_robot` and motors are named `left_joint_<i>` / `right_joint_<i>`.
 - **All three camera keys always exist.** A camera missing from the source is filled with black frames, so features stay stable across robots.
 - **Images are RGB**, decoded through `decode_image_bit` and never swapped afterwards ([above](#decode-only-through-decode_image_bit)).
-- **Joint-space bimanual only.** The script reads the `*_arm_joint_states` / `*_ee_joint_states` keys and fails on a trajectory that carries only pose or single-arm keys.
+- **Joint-space bimanual only.** Both read the `*_arm_joint_states` / `*_ee_joint_states` keys and fail on a trajectory that carries only pose or single-arm keys.
 - **Video is AV1 by default.** `DatasetConfig.vcodec` picks the encoder: `libsvtav1` for AV1, `h264_nvenc` for H.264.
-- v3.0 export writes images from 8 worker processes and streams video at CRF 18.
+- The two differ beyond dataset version only in encoding throughput: v3.0 writes images from 8 worker processes and streams video at CRF 18.
 
 </details>
 
