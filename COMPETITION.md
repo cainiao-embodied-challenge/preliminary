@@ -357,7 +357,7 @@ $PY312 scripts/convert_pallet_v3_lerobot.py --task T1 --preview 5 --no-depth --o
 
 #### 3.2.5 自采数据的 LeRobot v3.0 整理
 
-- 供包/分拣采集产出为 native hdf5 + mp4 + instruction；训练前需按 LeRobot v3.0 规范整理为 `meta/ + data/ + videos/` 目录结构。仓库 `XPolicyLab/scripts/` 提供数据格式转换脚本（如 `transform_lerobot_v30_format.py`、`transform_lerobot_v21_format.py`、`transform_aloha_hdf5_format.py`），具体使用可按脚本 `--help` 与 `XPolicyLab` 文档执行；也可使用官方 LeRobot SDK 按 v3.0 规范写出。
+- 供包/分拣采集产出为 native hdf5 + mp4 + instruction；训练前需按 LeRobot v3.0 规范整理为 `meta/ + data/ + videos/` 目录结构。仓库 `XPolicyLab/scripts/` 提供数据格式转换脚本（如 `transform_lerobot_v30_format.py`、`transform_aloha_hdf5_format.py`），具体使用可按脚本 `--help` 与 `XPolicyLab` 文档执行；也可使用官方 LeRobot SDK 按 v3.0 规范写出。
 - 码托已提供一键转换脚本 `palletizing/scripts/convert_pallet_v3_lerobot.py`。
 - 无论使用官方数据、自采数据或混合，均需在提交包 `docs/data_report.md` 中清晰记录来源与处理流程。
 

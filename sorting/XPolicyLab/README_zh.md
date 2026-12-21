@@ -464,7 +464,7 @@ from XPolicyLab.utils.process_data import (
 
 ### 官方 LeRobot 转换
 
-许多策略在 LeRobot 数据集上训练，而不是上面的轨迹格式。`scripts/transform_lerobot_v21_format.py` 与 `scripts/transform_lerobot_v30_format.py` 是官方转换器 —— 各对应一个 LeRobot 数据集版本，输出相同的键。
+许多策略在 LeRobot 数据集上训练，而不是上面的轨迹格式。`scripts/transform_lerobot_v30_format.py` 是官方转换器（LeRobot v3.0，目标 SDK lerobot >= 0.7）。
 
 <details>
 <summary>LeRobot 格式</summary>
@@ -486,7 +486,7 @@ from XPolicyLab.utils.process_data import (
 <details>
 <summary>运行转换</summary>
 
-两个脚本都接收 `<bench_name>.<task_name>.<env_cfg_type>` glob，从 `../data/` 读轨迹、从 `../env_cfg/` 读机器人维度，并把所有匹配目标合并为一个数据集，写到 `HF_LEROBOT_HOME/<repo_id>`。在旁置这两个目录的 checkout 仓库根目录运行（[快速开始](#-快速开始)）。
+脚本接收 `<bench_name>.<task_name>.<env_cfg_type>` glob，从 `../data/` 读轨迹、从 `../env_cfg/` 读机器人维度，并把所有匹配目标合并为一个数据集，写到 `HF_LEROBOT_HOME/<repo_id>`。在旁置这两个目录的 checkout 仓库根目录运行（[快速开始](#-快速开始)）。
 
 ```bash
 # One robot, every task under it.
@@ -494,16 +494,16 @@ python scripts/transform_lerobot_v30_format.py "<bench_name>.*.<env_cfg_type>" -
 
 # Several robots merged, 50 episodes per task/env, downscaled.
 # Without --resolution the target size comes from the first source frame.
-python scripts/transform_lerobot_v21_format.py "<bench_name>.*.*" \
+python scripts/transform_lerobot_v30_format.py "<bench_name>.*.*" \
   --max_episode 50 --resolution 240x320
 ```
 
 - **`D` 是按最宽维度 padding，不是按机器人。** 每条臂会零填充到匹配目标中最宽的维度，因此一个数据集可混多种机器人；`robot_type` 为 `unified_robot`，电机名为 `left_joint_<i>` / `right_joint_<i>`。
 - **三个相机键始终存在。** 源数据缺失的相机会用黑帧填充，使特征跨机器人稳定。
 - **图像为 RGB**，经 `decode_image_bit` 解码后不再交换通道（见[上文](#图像解码只能走-decode_image_bit)）。
-- **仅支持关节空间双臂。** 二者读取 `*_arm_joint_states` / `*_ee_joint_states`，对仅含位姿或单臂键的轨迹会失败。
+- **仅支持关节空间双臂。** 脚本读取 `*_arm_joint_states` / `*_ee_joint_states`，对仅含位姿或单臂键的轨迹会失败。
 - **视频默认为 AV1。** `DatasetConfig.vcodec` 选择编码器：`libsvtav1` 为 AV1，`h264_nvenc` 为 H.264。
-- 两个版本除数据集版本外，只在编码吞吐上不同：v3.0 用 8 个 worker 写图，并以 CRF 18 流式写视频。
+- v3.0 导出用 8 个 worker 进程写图，并以 CRF 18 流式写视频。
 
 </details>
 
