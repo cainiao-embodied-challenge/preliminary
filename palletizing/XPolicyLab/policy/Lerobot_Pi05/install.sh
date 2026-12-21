@@ -7,7 +7,7 @@ set -euo pipefail
 #   - lerobot >= 0.7.1 (PI05Policy, PI05Config, make_pre_post_processors)
 #   - transformers 5.x (stock; NO 4.53.2 pin and NO siglip/transformers patch)
 #   - numpy, pyyaml, opencv-python (cv2)
-# The sim client runs in RoboTwin_py310 (sapien 3.0.1). Transport is legacy_tcp
+# The sim client runs in RoboTwin_py310 (sapien 3.0.0b1). Transport is legacy_tcp
 # (stdlib socket + json/base64 + numpy); websockets/msgpack are NOT required.
 #
 # Install XPolicyLab itself so `XPolicyLab.policy.Lerobot_Pi05.model` and

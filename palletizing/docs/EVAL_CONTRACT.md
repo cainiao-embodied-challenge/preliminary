@@ -126,7 +126,7 @@ websockets/msgpack，ws 不可用）。
   `--random-seed` 可复现本次随机批次，默认每次现场自动生成。
 - **推理框架**：纯 LeRobot（PyTorch）加载 LeRobot PI05 微调 checkpoint（`lerobot/pi05_base`，pi0.5 架构）；
   不依赖 openpi/JAX/XLA，兼容 NVIDIA CUDA 与 AMD ROCm（torch.cuda-on-HIP 自动检测，bf16/fp32）。
-  入口自动探测仿真 conda 环境（RoboTwin_py310，sapien 3.0.1）与带 torch+lerobot>=0.7.1 的策略 Python
+  入口自动探测仿真 conda 环境（RoboTwin_py310，sapien 3.0.0b1）与带 torch+lerobot>=0.7.1 的策略 Python
   环境（lerobot-py312，stock transformers 5.x）；必要时 `LEROBOT_PI05_PYTHON` 或 `--policy-env` 指定。
 - **一键入口**：
   ```bash

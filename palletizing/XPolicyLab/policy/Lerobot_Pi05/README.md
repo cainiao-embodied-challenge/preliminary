@@ -20,7 +20,7 @@ conda activate lerobot-py312
 bash XPolicyLab/policy/Lerobot_Pi05/install.sh   # pip install -e XPolicyLab
 ```
 
-仿真侧 env = `RoboTwin_py310`(sapien 3.0.1)。
+仿真侧 env = `RoboTwin_py310`(sapien 3.0.0b1)。
 
 ## Checkpoint 布局
 

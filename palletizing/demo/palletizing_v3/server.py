@@ -463,8 +463,10 @@ def create_app(policy_spec=None, manifest_path=None):
     @app.post('/api/reset')
     def reset():
         data = request.get_json(silent=True)
-        if not isinstance(data, dict) or set(data) - {'variant', 'seed', 'count', 'sku', 'driver', 'manifest_index'}:
-            return jsonify(error='Expected variant, seed, optional count/sku/driver/manifest_index'), 400
+        if not isinstance(data, dict) or set(data) - {'variant', 'seed', 'count', 'sku', 'driver', 'manifest_index', 'n_exec'}:
+            return jsonify(error='Expected variant, seed, optional count/sku/driver/manifest_index/n_exec'), 400
+        if 'n_exec' in data and (type(data['n_exec']) is not int or not 1 <= data['n_exec'] <= 50):
+            return jsonify(error='n_exec must be an integer 1–50'), 400
         driver = data.get('driver', 'expert')
         if driver not in ('expert', 'model'):
             return jsonify(error='driver must be expert or model'), 400
@@ -493,6 +495,8 @@ def create_app(policy_spec=None, manifest_path=None):
                 return jsonify(error='Unknown SKU'), 400
             options = {key: data[key] for key in ('variant', 'seed', 'count', 'sku') if key in data}
             options['spec'] = dict(options)
+        if 'n_exec' in data:
+            options['spec'] = {**options['spec'], 'n_exec': data['n_exec']}
         options['driver'] = driver
         worker.commands.put(('reset', options))
         return jsonify(accepted=True), 202

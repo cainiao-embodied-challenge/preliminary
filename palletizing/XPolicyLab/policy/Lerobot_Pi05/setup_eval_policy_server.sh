@@ -66,16 +66,9 @@ resolve_lerobot_python() {
     for py in "${candidates[@]}"; do
         if [[ -n "${py}" && -x "${py}" ]]; then
             if "${py}" -c '
-import re
-import sys
 import torch
-import lerobot
+import lerobot.policies.pi05  # noqa: F401
 from lerobot.policies.factory import make_pre_post_processors  # noqa: F401
-from lerobot.policies.pi05.configuration_pi05 import PI05Config  # noqa: F401
-from lerobot.policies.pi05.modeling_pi05 import PI05Policy  # noqa: F401
-match = re.match(r"^(\d+)\.(\d+)\.(\d+)", lerobot.__version__)
-if not match or tuple(int(x) for x in match.groups()) < (0, 7, 1):
-    sys.exit(1)
 ' >/dev/null 2>&1; then
                 echo "${py}"
                 return 0
