@@ -1,0 +1,54 @@
+# infer_params.yaml —— 一键评测入口（scripts/eval_submission.sh）的推理参数模板
+# 所有字段均有默认值；命令行参数优先于本文件（如 --model-path / --dtype /
+# --action-chunk-steps / --random-seed / --gpus 等）。
+# 推理固定使用 stock LeRobot 0.7.x PI05（PI05Policy.from_pretrained + make_pre_post_processors，
+# transformers 5.x、无补丁；基座 lerobot/pi05_base），内置链路走 legacy_tcp，兼容 CUDA 与 ROCm。
+
+# LeRobot 0.7.x 微调 checkpoint 目录（需含 config.json + model.safetensors，
+# policy_preprocessor*.json/.safetensors、policy_postprocessor*.json/.safetensors 与 tokenizer/；
+# 也可指向含 pretrained_model/ 或 checkpoints/... 的父目录，入口会自动查找）。
+# 也可用命令行 --model-path 覆盖；相对路径相对本文件目录解析。
+model_path: "models/pretrained_model"
+
+# 协议参数（Lerobot_Pi05 仅支持 joint 14 维：left_arm(6)+left_gripper(1)+right_arm(6)+right_gripper(1)）
+action_type: "joint"
+frequency: 30
+
+# 推理精度：auto | bf16 | fp32（auto 由模型配置/设备决定；ROCm 与 CUDA 通用）
+dtype: "auto"
+# 每次预测后执行的 action chunk 步数；0 表示使用 checkpoint 的 n_action_steps
+action_chunk_steps: 0
+# 推理设备：auto | cuda | cuda:0 | cpu | mps
+device: "auto"
+
+# 保持 null：LeRobot 0.7.x 以 checkpoint 自带的 pre/post processor 与 tokenizer 为权威；
+# 非 null 的 norm_stats 会被适配器拒绝，外部 tokenizer_path 仅告警并忽略。
+norm_stats: null
+tokenizer_path: null
+
+# 送入策略的相机（按顺序对应模型 VISUAL 输入；默认三路）。
+# 若 checkpoint 还包含 observation.images.cam_third_view，适配器会自动补入固定 front_camera。
+cameras: ["cam_head", "cam_left_wrist", "cam_right_wrist"]
+
+# 模型侧确定性随机种子（策略在 prepare_policy_case 时 seed = 本值 + episode seed）
+inference_seed: 0
+
+# 评测规模：每场景固定 5 集（前 20，共 4 场景）+ 现场随机 5 集（后 20）
+fixed_episodes: 5
+random_episodes: 5
+# 随机批次每次现场生成的候选 seed 数（排除采集 80 seed；专家预检不可解会自动跳过并补足）
+random_candidates: 100
+# 随机布局生成种子；null/auto 表示每次评测现场随机生成
+random_seed: null
+
+# 策略提示词覆盖（默认使用四场景固定指令；可只覆盖部分场景）
+prompts:
+  crate_transfer_by_instruction: "Move the goods from the left crate to the right crate."
+  shelf_pick_by_instruction: "Pick the goods from the shelf into the grey crate."
+  sort_goods_from_shelf_into_crate: "Take the goods from the shelf and place them into the matching zones of the crate."
+  shelf_seed_by_color: "Sort the goods onto the shelf by matching pad colour."
+
+# 运行环境（通常无需填写，入口会自动探测）
+# gpus: "0"                       # 逗号分隔 GPU id；默认自动探测 CUDA/ROCm 可见卡
+# eval_env_conda_env: "robotwin"  # 仿真 conda 环境；默认自动探测
+# policy_env: "auto"              # 策略 conda 环境名 / python 路径，或设置 LEROBOT_PI05_PYTHON

@@ -1,0 +1,13 @@
+{
+    "full_description": "Four coloured boxes, fixed as red, yellow, blue and green (one of each), wait on top of a crate standing by the wall. Each box is grasped, the wrist pitches to level it, and it is placed onto the pad of matching colour on the two-tier shelf: the left arm serves the bottom tier and the right arm the top tier. The colours and count (4 boxes, one per colour) are fixed, not arbitrary.",
+    "schema": "no placeholders; the instruction is a fixed sentence",
+    "preference": "num of words should not exceed 12",
+    "seen": [
+        "Sort the goods onto the shelf by matching pad colour."
+    ],
+    "unseen": [
+        "Place each coloured box onto its matching pad on the shelf.",
+        "Match the goods to the pads by colour and put them on the shelf.",
+        "Sort the coloured boxes onto the shelf pads of the same colour."
+    ]
+}

@@ -1,0 +1,28 @@
+# 评测调度配置模板（palletizing_v3；每变体一份，配合 --variant）
+# 注意：palletizing_v3 由专用客户端 scripts/eval_policy_pallet.py 驱动（PalletTaskV3 独立类，
+# 非 Base_Task）。一键入口 scripts/eval_submission.sh 已编排 T1–T4 × {fixed,random} 8 jobs，
+# 通常无需手动 multitask。本模板供单独调度某变体时参考。
+#
+# 用法示例（单变体，经 eval_policy.sh palletizing_v3 分支）:
+# bash scripts/eval_policy.sh \
+#   --bench_name RoboTwin --task_name palletizing_v3 --env_cfg_type single_ur5_suction \
+#   --policy_name Lerobot_Pi05 --host 127.0.0.1 --port <port> --protocol legacy_tcp \
+#   --eval_batch true --root_dir <R> --device_id 0 --seed 0 \
+#   --variant T1 --seed_list 9,393,782,6459,9988 --test_num 5 --expert_check false \
+#   --spec_file seeds/T1_specs.json --frequency 10 --num_workers 1
+gpu_ids: "0"            # 可用 GPU 列表，如 "0"、"0,1"
+jobs_per_gpu: 1
+num_workers: 1          # 适配器有状态单环境，强制 1（并发会破坏 episode state）
+enable_remote: false    # true: 只起本机仿真客户端，连接已启动的远端 policy server
+policy_server_ip: 127.0.0.1
+policy_server_port: [18080]
+
+env_cfg_type: single_ur5_suction   # robot ur5_suction，arm_dim[6]+ee_dim[1]=7
+action_type: joint
+frequency: 10                      # 策略行率；控制 60 Hz，STRIDE=6
+
+tasks:                  # palletizing_v3 变体（一个配置对应一个 --variant）
+  - T1
+  # - T2
+  # - T3
+  # - T4

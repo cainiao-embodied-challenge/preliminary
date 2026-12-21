@@ -1,0 +1,70 @@
+# infer_params.yaml —— palletizing_v3 一键评测入口（scripts/eval_submission.sh）推理参数模板
+# 所有字段均有默认值；命令行参数优先于本文件（--model-path / --dtype /
+# --action-chunk-steps / --random-seed / --gpus 等）。
+# 推理固定使用纯 LeRobot PI05（lerobot>=0.7.1 PI05Policy + make_pre_post_processors，
+# stock transformers 5.x，无补丁），兼容 NVIDIA CUDA 与 AMD ROCm（torch.cuda-on-HIP）。
+# 传输 legacy_tcp（lerobot-py312 缺 websockets/msgpack）。
+#
+# 新契约：每变体 5 固定（训练种子等距抽，复现闸）+ 5 随机（现场新生成，专家预检，
+# 跳过补足），共 40 条。分数绝不与旧二值 0/102 契约并列。
+
+# LeRobot 微调 checkpoint 目录（需含 config.json(type==pi05) + model.safetensors +
+# policy_preprocessor.json/.safetensors + policy_postprocessor.json/.safetensors；
+# 也可指向含 pretrained_model/ 或 checkpoints/<step>/ 的父目录，入口自动钻取）。
+# 命令行 --model-path 覆盖；相对路径相对本文件目录解析。
+model_path: "models/pretrained_model"
+
+# 协议：Lerobot_Pi05 palletizing 仅支持 joint 7 维单臂 ur5_suction：
+#   arm_joint_state(6 绝对关节 rad) + ee_joint_state(1 二值真空，1=ON/0=OFF)。
+action_type: "joint"
+# frequency = 策略行率（chunk 行率）10 Hz；仿真控制 60 Hz，STRIDE=6 插值闸在客户端。
+frequency: 10
+
+# 推理精度：auto | bf16 | fp32（auto=checkpoint dtype，仅 sanitize bf16/fp32；ROCm/CUDA 通用）
+dtype: "auto"
+# 每次推理返回的 action chunk 行数 n_exec；0=checkpoint n_action_steps；clamp 1..chunk_size(50)。
+# 默认 10（已验证节奏）；25 ⇒ 每 150 tick 一次推理（6*25）。
+action_chunk_steps: 10
+# 推理设备：auto | cuda | cuda:0 | cpu | mps（auto 经 torch.cuda.is_available 覆盖 HIP）
+device: "auto"
+
+# norm_stats 覆盖被拒绝（checkpoint QUANTILES postprocessor 权威）；非 null 入口报错。
+norm_stats: null
+# tokenizer_path 预留；当前 core 经 make_pre_post_processors(pretrained_path=ckpt) 加载自带 tokenizer。
+tokenizer_path: null
+
+# 送入策略的相机：null=由 checkpoint VISUAL input_features 自动推导（推荐；过滤 pi05
+# 占位 empty_camera_*）。规范 3 路模型(v1216_nodepth_overview)推导 head/wrist/overview；
+# 2 路模型推导 head/wrist。显式列表须匹配 checkpoint，否则适配器报错。
+cameras: null
+
+# 模型侧确定性种子：prepare_case 时 torch_seed = TORCH_SEED_BASE(20261207) + episode seed。
+# inference_seed 为入口传给策略 server 的 base seed（默认 0）。
+inference_seed: 0
+
+# 评测规模：每变体固定 5 + 现场随机 5（T1–T4 共 40 条）。
+fixed_episodes: 5
+random_episodes: 5
+# 随机候选 seed 数（排除训练并集 + 已发布 data/palletizing_v3*/T*/seed.txt +
+# mission/recollect_seeds/T*.txt；专家预检不可解自动跳过并补足）。
+random_candidates: 100
+# 随机布局生成种子；null/auto=每次现场随机生成。
+random_seed: null
+
+# 策略提示词（默认=env 原生 INSTRUCTIONS[variant]；override 仅改 policy prompt，
+# env 无 set_instruction，保持原生指令）。
+prompts:
+  T1: "从传送带格口逐箱取同规格纸箱，并稳定码放到目标托盘。"
+  T2: "S箱暂存缓冲A，M箱暂存缓冲B，L箱码到目标托盘；来料结束后先回收M再S，禁止大压小。"
+  T3: "从上往下逐箱拆除规则垛，并将纸箱交给传送带送出。"
+  T4: "从上往下逐箱拆除混合规格垛，保护剩余垛体并由传送带送出。"
+
+# 运行环境（通常无需填写，入口自动探测）
+# gpus: "0"                          # 逗号分隔 GPU id；默认自动探测 CUDA/ROCm 可见卡
+# eval_env_conda_env: "RoboTwin_py310" # 仿真 conda 环境（sapien 3.0.1）；默认自动探测
+# policy_env: "lerobot-py312"         # 策略 Python 环境；或设 LEROBOT_PI05_PYTHON
+#
+# ROCm / AMD Radeon Pro 7900 48G（gfx1100）：
+#   需手动设 HSA_OVERRIDE_GFX_VERSION=11.0.0（入口/适配器仅透传，不默认）。
+#   server+client 双掩码 CUDA_VISIBLE_DEVICES + HIP_VISIBLE_DEVICES。
+#   本机仅 CUDA 验证；ROCm 端到端待 AMD 机器验证（code-correct, CUDA-verified only）。

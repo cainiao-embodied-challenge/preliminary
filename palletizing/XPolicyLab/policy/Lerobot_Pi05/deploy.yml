@@ -1,0 +1,24 @@
+policy_name: Lerobot_Pi05
+protocol: ws
+host: localhost
+port: null
+bench_name: null
+task_name: null
+ckpt_name: null
+env_cfg_type: null
+seed: null
+action_type: null
+gpu_id: null
+eval_batch: false
+
+# PI05 per-run fields. The launch scripts override these from LEROBOT_PI05_*
+# env vars / --overrides. protocol stays ws here per the XPolicyLab standard;
+# setup_eval_policy_server.sh overrides it to legacy_tcp at launch because
+# lerobot-py312 lacks the websocket/msgpack deps.
+model_path: null
+dtype: auto
+action_chunk_steps: 10
+cameras: null
+device: auto
+norm_stats: null
+tokenizer_path: null

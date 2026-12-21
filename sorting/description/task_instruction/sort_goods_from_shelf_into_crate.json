@@ -1,0 +1,12 @@
+{
+    "full_description": "Four goods sit on a two-tier open shelf, fixed as a red can, a yellow cylinder, a blue box, and a green box (one of each). Each good is side-grasped, the wrist pitches 90 degrees so the good hangs flat under the gripper, and it is lowered into its colour-matching zone of the four-compartment crate on the table. The colours and count (4 goods, one per colour) are fixed, not arbitrary.",
+    "schema": "{A} notifies the first good, {B} the second, {C} the third, {D} the fourth",
+    "preference": "num of words should not exceed 25",
+    "seen": [
+        "Take {A}, {B}, {C} and {D} from the shelf into matching zones."
+    ],
+    "unseen": [
+        "Pick {A}, {B}, {C} and {D} from the shelf and sort them into the crate by colour.",
+        "Move {A}, {B}, {C} and {D} from the shelf to the matching colour zones."
+    ]
+}

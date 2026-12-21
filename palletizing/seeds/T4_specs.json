@@ -1,0 +1,1704 @@
+{
+  "8": {
+    "variant": "T4",
+    "seed": 8,
+    "count": 10,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 5,
+      "M": 3,
+      "S": 2
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 0.9957930908325434,
+      "pallet_xy_m": [
+        -0.0007635065814638816,
+        -0.002358278421163354
+      ],
+      "qpos_rad": [
+        0.029236610600275534,
+        -0.010877349690868995,
+        0.017312936149201735,
+        0.022193790701772964,
+        -0.00653491160764836,
+        -0.0037270876126320705
+      ],
+      "stack_yaw_rad": -0.010345914196612708
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T4/seed_0000000008/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "mix": {
+      "S": 2,
+      "M": 3,
+      "L": 5
+    }
+  },
+  "68": {
+    "variant": "T4",
+    "seed": 68,
+    "count": 8,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 4,
+      "M": 2,
+      "S": 2
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 0.9355446485454136,
+      "pallet_xy_m": [
+        0.00015628086051209644,
+        0.0006730216456466787
+      ],
+      "qpos_rad": [
+        0.02089957647318514,
+        0.010411336319114221,
+        0.007574446455945641,
+        0.02854905527391121,
+        0.01156741639655988,
+        -0.022185758899830564
+      ],
+      "stack_yaw_rad": -0.013452828552110075
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T4/seed_0000000068/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "mix": {
+      "S": 2,
+      "M": 2,
+      "L": 4
+    }
+  },
+  "76": {
+    "variant": "T4",
+    "seed": 76,
+    "count": 9,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 4,
+      "M": 3,
+      "S": 2
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 0.96995808975023,
+      "pallet_xy_m": [
+        0.0028004693862947504,
+        -0.0016607731633532742
+      ],
+      "qpos_rad": [
+        0.02913139837055552,
+        0.01094398448809264,
+        0.013253130409561421,
+        -0.02531316041086741,
+        -0.01146646313827518,
+        0.003703890945017163
+      ],
+      "stack_yaw_rad": -0.012426399776574872
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T4/seed_0000000076/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "mix": {
+      "S": 2,
+      "M": 3,
+      "L": 4
+    }
+  },
+  "135": {
+    "variant": "T4",
+    "seed": 135,
+    "count": 8,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 4,
+      "M": 2,
+      "S": 2
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 1.0176970827821525,
+      "pallet_xy_m": [
+        1.9910822146222782e-05,
+        0.002222044620713736
+      ],
+      "qpos_rad": [
+        -0.013155060034991829,
+        0.02404517595596388,
+        0.029227171068979346,
+        -0.016595263128624478,
+        -0.018938490708361552,
+        0.024527246523292426
+      ],
+      "stack_yaw_rad": 0.0022410794508770267
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T4/seed_0000000135/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "mix": {
+      "S": 2,
+      "M": 2,
+      "L": 4
+    }
+  },
+  "154": {
+    "variant": "T4",
+    "seed": 154,
+    "count": 7,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 4,
+      "M": 2,
+      "S": 1
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 0.944165004722681,
+      "pallet_xy_m": [
+        0.0022532626616111875,
+        0.002379030601329669
+      ],
+      "qpos_rad": [
+        0.009568194522062604,
+        -0.017738061437255814,
+        -0.0180433172644898,
+        0.024435024165226575,
+        -0.025258931581474728,
+        0.0015544938902792849
+      ],
+      "stack_yaw_rad": -0.0038017539740987823
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T4/seed_0000000154/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "mix": {
+      "S": 1,
+      "M": 2,
+      "L": 4
+    }
+  },
+  "296": {
+    "variant": "T4",
+    "seed": 296,
+    "count": 5,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 2,
+      "M": 2,
+      "S": 1
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 0.9978891306835764,
+      "pallet_xy_m": [
+        0.0006656030518080902,
+        -0.00140681409952894
+      ],
+      "qpos_rad": [
+        -0.00017675078159156907,
+        -0.013453800559992467,
+        -0.02188195344765203,
+        -0.004549045276010619,
+        -0.007421709616421739,
+        0.016245684732396543
+      ],
+      "stack_yaw_rad": -0.014308281216033279
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T4/seed_0000000296/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "mix": {
+      "S": 1,
+      "M": 2,
+      "L": 2
+    }
+  },
+  "318": {
+    "variant": "T4",
+    "seed": 318,
+    "count": 5,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 2,
+      "M": 2,
+      "S": 1
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 1.036044456521553,
+      "pallet_xy_m": [
+        -5.794233799109394e-05,
+        0.001271324324766886
+      ],
+      "qpos_rad": [
+        0.015823758521616736,
+        0.027093295695893513,
+        -0.023788920774419374,
+        -0.002785153850149512,
+        0.003983636981201966,
+        0.028062093914280828
+      ],
+      "stack_yaw_rad": 0.0022360400557153333
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T4/seed_0000000318/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "mix": {
+      "S": 1,
+      "M": 2,
+      "L": 2
+    }
+  },
+  "333": {
+    "variant": "T4",
+    "seed": 333,
+    "count": 7,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 4,
+      "M": 2,
+      "S": 1
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 0.9141937562620149,
+      "pallet_xy_m": [
+        0.00048786676119430767,
+        0.0019124970908907064
+      ],
+      "qpos_rad": [
+        0.019890432405514344,
+        0.003285653382614155,
+        0.018379233847222815,
+        0.028271137113346854,
+        0.00715957343171645,
+        0.017189934254848452
+      ],
+      "stack_yaw_rad": -0.006803003616942655
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T4/seed_0000000333/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "mix": {
+      "S": 1,
+      "M": 2,
+      "L": 4
+    }
+  },
+  "338": {
+    "variant": "T4",
+    "seed": 338,
+    "count": 9,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 4,
+      "M": 3,
+      "S": 2
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 1.034222198000041,
+      "pallet_xy_m": [
+        -0.002612061869646676,
+        0.0011446884667010706
+      ],
+      "qpos_rad": [
+        0.02718544022518319,
+        -0.001124393351137197,
+        0.006324976677905429,
+        0.021788811333697887,
+        -0.020109893142473634,
+        0.021728799262272593
+      ],
+      "stack_yaw_rad": -0.004169841561808836
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T4/seed_0000000338/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "mix": {
+      "S": 2,
+      "M": 3,
+      "L": 4
+    }
+  },
+  "357": {
+    "variant": "T4",
+    "seed": 357,
+    "count": 10,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 5,
+      "M": 3,
+      "S": 2
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 1.0362068502008983,
+      "pallet_xy_m": [
+        -0.0018768421278938672,
+        -0.002113231419801853
+      ],
+      "qpos_rad": [
+        -0.013492963562764703,
+        -0.022068569743073085,
+        0.029876476716667516,
+        -0.02335450774061497,
+        -0.01770371565196563,
+        -0.01256963120285785
+      ],
+      "stack_yaw_rad": 0.0036919318275373536
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T4/seed_0000000357/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "mix": {
+      "S": 2,
+      "M": 3,
+      "L": 5
+    }
+  },
+  "362": {
+    "variant": "T4",
+    "seed": 362,
+    "count": 10,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 5,
+      "M": 3,
+      "S": 2
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 0.9622604951317996,
+      "pallet_xy_m": [
+        0.002470959345485986,
+        -0.0007848959902944218
+      ],
+      "qpos_rad": [
+        0.005621152066206073,
+        -0.017323079122261886,
+        -0.02472033318627998,
+        1.777206472907203e-05,
+        0.008869891354750511,
+        0.02155631737480667
+      ],
+      "stack_yaw_rad": -0.009025403993561243
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T4/seed_0000000362/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "mix": {
+      "S": 2,
+      "M": 3,
+      "L": 5
+    }
+  },
+  "366": {
+    "variant": "T4",
+    "seed": 366,
+    "count": 5,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 2,
+      "M": 2,
+      "S": 1
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 0.9755513597411528,
+      "pallet_xy_m": [
+        0.0024375323699219525,
+        -0.0007534677894531659
+      ],
+      "qpos_rad": [
+        0.007021437085431535,
+        -0.02846164737196461,
+        0.0003217807595592287,
+        0.024651914183698782,
+        0.0001268334030530803,
+        0.01940569669632347
+      ],
+      "stack_yaw_rad": -0.009570729786484487
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T4/seed_0000000366/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "mix": {
+      "S": 1,
+      "M": 2,
+      "L": 2
+    }
+  },
+  "531": {
+    "variant": "T4",
+    "seed": 531,
+    "count": 5,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 4,
+      "M": 1,
+      "S": 0
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 1.0250053649351647,
+      "pallet_xy_m": [
+        0.0016901914307448519,
+        0.0021156154465825344
+      ],
+      "qpos_rad": [
+        0.02011605271879717,
+        0.025958488936186352,
+        -0.00015837341689133033,
+        0.01749311509835031,
+        -0.009258221510309955,
+        -0.005807254181628911
+      ],
+      "stack_yaw_rad": 0.015535982043967538
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T4/seed_0000000531/episode.h5",
+    "source": "palletizing_v3_dagger_d005_ndov",
+    "fixed_eligible": true,
+    "mix": {
+      "S": 0,
+      "M": 1,
+      "L": 4
+    }
+  },
+  "760": {
+    "variant": "T4",
+    "seed": 760,
+    "count": 6,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 3,
+      "M": 2,
+      "S": 1
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 0.9019097735133563,
+      "pallet_xy_m": [
+        -0.0020796207642116574,
+        0.0023516480640888874
+      ],
+      "qpos_rad": [
+        -0.004617011674578588,
+        -0.008853436677798199,
+        -0.007328473565592592,
+        -0.011185094689205189,
+        0.005421047109944392,
+        -0.00858039581458421
+      ],
+      "stack_yaw_rad": -0.010782776224868349
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T4/seed_0000000760/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "mix": {
+      "S": 1,
+      "M": 2,
+      "L": 3
+    }
+  },
+  "764": {
+    "variant": "T4",
+    "seed": 764,
+    "count": 10,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 5,
+      "M": 3,
+      "S": 2
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 0.9637137103657862,
+      "pallet_xy_m": [
+        -0.0027367560020426043,
+        0.0028166234587740733
+      ],
+      "qpos_rad": [
+        0.01622719850142878,
+        -0.0026718828251968904,
+        -0.028973589489155228,
+        0.0055458915066707165,
+        0.021969175278893346,
+        -0.005166446713671318
+      ],
+      "stack_yaw_rad": 0.01582010297911027
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T4/seed_0000000764/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "mix": {
+      "S": 2,
+      "M": 3,
+      "L": 5
+    }
+  },
+  "766": {
+    "variant": "T4",
+    "seed": 766,
+    "count": 11,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 6,
+      "M": 3,
+      "S": 2
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 1.0158620625316281,
+      "pallet_xy_m": [
+        0.0017350575618433426,
+        -0.00246691032398935
+      ],
+      "qpos_rad": [
+        0.01480115081863731,
+        0.01415039261795873,
+        0.02631085788218552,
+        -0.0141213592667483,
+        -0.013778761641927921,
+        0.02294032887069756
+      ],
+      "stack_yaw_rad": -0.018962199162595655
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T4/seed_0000000766/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "mix": {
+      "S": 2,
+      "M": 3,
+      "L": 6
+    }
+  },
+  "861": {
+    "variant": "T4",
+    "seed": 861,
+    "count": 11,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 6,
+      "M": 3,
+      "S": 2
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 0.9440463809194861,
+      "pallet_xy_m": [
+        0.0016036541145121657,
+        0.0012465983937305636
+      ],
+      "qpos_rad": [
+        -0.013144777170593137,
+        -0.02804632345586578,
+        0.0026817797717804542,
+        0.023151582795963514,
+        0.021816774702445696,
+        -0.02869330811808784
+      ],
+      "stack_yaw_rad": -0.007926471137796135
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T4/seed_0000000861/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "mix": {
+      "S": 2,
+      "M": 3,
+      "L": 6
+    }
+  },
+  "865": {
+    "variant": "T4",
+    "seed": 865,
+    "count": 5,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 2,
+      "M": 2,
+      "S": 1
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 0.9156456114660276,
+      "pallet_xy_m": [
+        0.0015031135145511902,
+        0.0008617764500889989
+      ],
+      "qpos_rad": [
+        0.012253027443273092,
+        0.018024083420930363,
+        -0.005449921138325847,
+        -0.003842598437113102,
+        -0.015952570060261982,
+        0.0168376078488146
+      ],
+      "stack_yaw_rad": -0.013155428688482127
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T4/seed_0000000865/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "mix": {
+      "S": 1,
+      "M": 2,
+      "L": 2
+    }
+  },
+  "881": {
+    "variant": "T4",
+    "seed": 881,
+    "count": 7,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 4,
+      "M": 2,
+      "S": 1
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 0.9879636653653555,
+      "pallet_xy_m": [
+        -0.0021840936578043034,
+        -0.001747275147524466
+      ],
+      "qpos_rad": [
+        0.015502528132950888,
+        0.0036980862869812406,
+        0.0051091481542078765,
+        0.026240967633617544,
+        0.019804220436606616,
+        -0.02155643356126511
+      ],
+      "stack_yaw_rad": 0.011185907487741144
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T4/seed_0000000881/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "mix": {
+      "S": 1,
+      "M": 2,
+      "L": 4
+    }
+  },
+  "916": {
+    "variant": "T4",
+    "seed": 916,
+    "count": 11,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 6,
+      "M": 3,
+      "S": 2
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 1.0215887130511643,
+      "pallet_xy_m": [
+        0.0026849667129006443,
+        0.0010446789106821047
+      ],
+      "qpos_rad": [
+        0.0031627882363795823,
+        0.017046163271255653,
+        0.026745815236250865,
+        0.02625968393128697,
+        -0.023160244238340545,
+        0.0028533780461221167
+      ],
+      "stack_yaw_rad": -0.005115035823369602
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T4/seed_0000000916/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "mix": {
+      "S": 2,
+      "M": 3,
+      "L": 6
+    }
+  },
+  "922": {
+    "variant": "T4",
+    "seed": 922,
+    "count": 12,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 6,
+      "M": 4,
+      "S": 2
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 0.9370022169277439,
+      "pallet_xy_m": [
+        -0.0016538268403958256,
+        -0.002495334237934101
+      ],
+      "qpos_rad": [
+        -0.02641570608946649,
+        -0.003884471919674802,
+        0.0017958559262000254,
+        0.020462771954937918,
+        -0.029355594418582813,
+        -0.016635180523597005
+      ],
+      "stack_yaw_rad": -0.00788369745876234
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T4/seed_0000000922/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "mix": {
+      "S": 2,
+      "M": 4,
+      "L": 6
+    }
+  },
+  "951": {
+    "variant": "T4",
+    "seed": 951,
+    "count": 11,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 6,
+      "M": 3,
+      "S": 2
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 1.064152723327289,
+      "pallet_xy_m": [
+        1.3776147355643378e-05,
+        -0.002895552509998593
+      ],
+      "qpos_rad": [
+        -0.00940556574792176,
+        0.02933848125091531,
+        0.02256218096797845,
+        -0.01621615839296353,
+        -0.029610120376301674,
+        -0.012644768323842193
+      ],
+      "stack_yaw_rad": 0.005616561641750534
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T4/seed_0000000951/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "mix": {
+      "S": 2,
+      "M": 3,
+      "L": 6
+    }
+  },
+  "965": {
+    "variant": "T4",
+    "seed": 965,
+    "count": 9,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 4,
+      "M": 3,
+      "S": 2
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 1.0940417389536503,
+      "pallet_xy_m": [
+        -0.0025930648663204285,
+        0.0003636408098752885
+      ],
+      "qpos_rad": [
+        -0.02140853773345089,
+        -0.002531045836732637,
+        -0.009097949096765808,
+        0.02304074532861978,
+        0.027597983027345667,
+        -0.0031859111200796715
+      ],
+      "stack_yaw_rad": 0.015539947888037153
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T4/seed_0000000965/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "mix": {
+      "S": 2,
+      "M": 3,
+      "L": 4
+    }
+  },
+  "988": {
+    "variant": "T4",
+    "seed": 988,
+    "count": 5,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 2,
+      "M": 2,
+      "S": 1
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 0.9244073014604107,
+      "pallet_xy_m": [
+        0.00042684584466912145,
+        0.002527115111916011
+      ],
+      "qpos_rad": [
+        0.013430521292287202,
+        0.02055254156474791,
+        0.004124548060881653,
+        0.023116655851671518,
+        0.005539453073739632,
+        0.00019023353919143254
+      ],
+      "stack_yaw_rad": -0.00949760424162696
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T4/seed_0000000988/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "mix": {
+      "S": 1,
+      "M": 2,
+      "L": 2
+    }
+  },
+  "992": {
+    "variant": "T4",
+    "seed": 992,
+    "count": 5,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 2,
+      "M": 2,
+      "S": 1
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 0.9821941333767487,
+      "pallet_xy_m": [
+        0.0019598864664958516,
+        0.0004416010892621205
+      ],
+      "qpos_rad": [
+        -0.011177820960327548,
+        0.022776569048722092,
+        0.020208709475509408,
+        0.012996725982135887,
+        0.0264022181802146,
+        -0.0247784605890686
+      ],
+      "stack_yaw_rad": 0.0026495654000038074
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T4/seed_0000000992/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "mix": {
+      "S": 1,
+      "M": 2,
+      "L": 2
+    }
+  },
+  "2481": {
+    "variant": "T4",
+    "seed": 2481,
+    "count": 10,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 5,
+      "M": 3,
+      "S": 2
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 0.9742341534724379,
+      "pallet_xy_m": [
+        -0.0029186589315460007,
+        -0.0011524649542530032
+      ],
+      "qpos_rad": [
+        0.012953923419126892,
+        -0.025141857687707173,
+        0.025267696905432215,
+        -0.0009523666638636269,
+        0.008999654523510911,
+        0.020605149507096236
+      ],
+      "stack_yaw_rad": -0.016452304186470892
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T4/seed_0000002481/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "mix": {
+      "S": 2,
+      "M": 3,
+      "L": 5
+    }
+  },
+  "3226": {
+    "variant": "T4",
+    "seed": 3226,
+    "count": 9,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 4,
+      "M": 3,
+      "S": 2
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 0.913924850087576,
+      "pallet_xy_m": [
+        -0.0016441372196459095,
+        0.0007705938267018996
+      ],
+      "qpos_rad": [
+        0.009379444133934628,
+        -0.02839458899159146,
+        -0.006190506830421716,
+        0.02536132119502158,
+        0.02961743502069033,
+        -0.013533979624406861
+      ],
+      "stack_yaw_rad": -0.016272000538531922
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T4/seed_0000003226/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "mix": {
+      "S": 2,
+      "M": 3,
+      "L": 4
+    }
+  },
+  "3669": {
+    "variant": "T4",
+    "seed": 3669,
+    "count": 6,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 2,
+      "M": 2,
+      "S": 2
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 0.9252928551706845,
+      "pallet_xy_m": [
+        -0.0019388420516632946,
+        0.0007284063856451304
+      ],
+      "qpos_rad": [
+        0.01710361671312196,
+        -0.012454881211345255,
+        -0.00889387804523099,
+        0.011642588691912134,
+        -0.013682735186187473,
+        0.013829754145970576
+      ],
+      "stack_yaw_rad": -0.0031836439168894913
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T4/seed_0000003669/episode.h5",
+    "source": "palletizing_v3_dagger_d005_ndov",
+    "fixed_eligible": true,
+    "mix": {
+      "S": 2,
+      "M": 2,
+      "L": 2
+    }
+  },
+  "3804": {
+    "variant": "T4",
+    "seed": 3804,
+    "count": 9,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 4,
+      "M": 3,
+      "S": 2
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 1.0181778493324414,
+      "pallet_xy_m": [
+        0.0006954282803879135,
+        -0.0012623525810816782
+      ],
+      "qpos_rad": [
+        -0.0013439787663772386,
+        -0.0008378387234849183,
+        0.007724767052395498,
+        -0.02407707143249265,
+        -0.01258673894576326,
+        -0.02805873381673253
+      ],
+      "stack_yaw_rad": 0.0015041765061573759
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T4/seed_0000003804/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "mix": {
+      "S": 2,
+      "M": 3,
+      "L": 4
+    }
+  },
+  "4551": {
+    "variant": "T4",
+    "seed": 4551,
+    "count": 5,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 2,
+      "M": 2,
+      "S": 1
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 1.0921189558513447,
+      "pallet_xy_m": [
+        2.7209755147479964e-05,
+        -0.0008468453698280026
+      ],
+      "qpos_rad": [
+        0.004238156681367719,
+        -0.009190442524680938,
+        -0.024438386796784374,
+        -0.026418603118432596,
+        -0.029877022598342438,
+        -0.024301400073792122
+      ],
+      "stack_yaw_rad": -0.006002938527936777
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T4/seed_0000004551/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "mix": {
+      "S": 1,
+      "M": 2,
+      "L": 2
+    }
+  },
+  "4995": {
+    "variant": "T4",
+    "seed": 4995,
+    "count": 8,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 4,
+      "M": 2,
+      "S": 2
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 0.9582949288726882,
+      "pallet_xy_m": [
+        -0.0014092223819116773,
+        0.00289643752785784
+      ],
+      "qpos_rad": [
+        -0.013110937167271106,
+        -0.02695111665888917,
+        -0.022259133485556762,
+        0.022878233448035246,
+        0.024831156094666497,
+        -0.005989389088892863
+      ],
+      "stack_yaw_rad": -0.013218772031586373
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T4/seed_0000004995/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "mix": {
+      "S": 2,
+      "M": 2,
+      "L": 4
+    }
+  },
+  "5130": {
+    "variant": "T4",
+    "seed": 5130,
+    "count": 9,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 4,
+      "M": 3,
+      "S": 2
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 1.066458813836006,
+      "pallet_xy_m": [
+        -0.0015587387376618524,
+        -0.0028833751229875443
+      ],
+      "qpos_rad": [
+        0.025620961992698033,
+        0.0005382122766251912,
+        0.007256613224980994,
+        0.006089490066848072,
+        0.026046360224184023,
+        0.0032824490275193477
+      ],
+      "stack_yaw_rad": -0.00968082408577097
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T4/seed_0000005130/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "mix": {
+      "S": 2,
+      "M": 3,
+      "L": 4
+    }
+  },
+  "5144": {
+    "variant": "T4",
+    "seed": 5144,
+    "count": 7,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 4,
+      "M": 2,
+      "S": 1
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 1.0384515306646682,
+      "pallet_xy_m": [
+        0.0029370744815375455,
+        0.0002013963202253696
+      ],
+      "qpos_rad": [
+        0.0020369243808263243,
+        -0.002740662825782017,
+        0.003910120260002502,
+        0.02420731861935816,
+        0.0018871258651970355,
+        0.011378644452190764
+      ],
+      "stack_yaw_rad": 0.010089926895634798
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T4/seed_0000005144/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "mix": {
+      "S": 1,
+      "M": 2,
+      "L": 4
+    }
+  },
+  "5265": {
+    "variant": "T4",
+    "seed": 5265,
+    "count": 7,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 4,
+      "M": 2,
+      "S": 1
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 1.092344323792676,
+      "pallet_xy_m": [
+        -8.744777700159939e-05,
+        -0.002136037395714401
+      ],
+      "qpos_rad": [
+        -0.01290424658506022,
+        -0.0097916453236561,
+        0.029325726298948432,
+        -0.0017598776652094673,
+        -0.0025668601945580787,
+        0.0020295679888607115
+      ],
+      "stack_yaw_rad": -0.0035186700833970894
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T4/seed_0000005265/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "mix": {
+      "S": 1,
+      "M": 2,
+      "L": 4
+    }
+  },
+  "8981": {
+    "variant": "T4",
+    "seed": 8981,
+    "count": 9,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 4,
+      "M": 3,
+      "S": 2
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 0.9407411669729475,
+      "pallet_xy_m": [
+        -0.002321777797323713,
+        0.002132213504884059
+      ],
+      "qpos_rad": [
+        0.022596494650045332,
+        -0.007747886413496968,
+        -0.0078281350572601,
+        0.028668426358414455,
+        0.004063366784506049,
+        0.012667068209143734
+      ],
+      "stack_yaw_rad": -0.013153773994436003
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T4/seed_0000008981/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "mix": {
+      "S": 2,
+      "M": 3,
+      "L": 4
+    }
+  },
+  "9560": {
+    "variant": "T4",
+    "seed": 9560,
+    "count": 12,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 6,
+      "M": 3,
+      "S": 3
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 1.0842565885321291,
+      "pallet_xy_m": [
+        -0.00267844849352133,
+        0.0007538697729914902
+      ],
+      "qpos_rad": [
+        0.013423247851033382,
+        -0.008328502383226515,
+        0.01325757892293411,
+        0.006461977223592451,
+        -0.026676301095995343,
+        -0.01060529157026225
+      ],
+      "stack_yaw_rad": -9.717863685065886e-05
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T4/seed_0000009560/episode.h5",
+    "source": "palletizing_v3_dagger_d005_ndov",
+    "fixed_eligible": true,
+    "mix": {
+      "S": 3,
+      "M": 3,
+      "L": 6
+    }
+  },
+  "9862": {
+    "variant": "T4",
+    "seed": 9862,
+    "count": 10,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 5,
+      "M": 3,
+      "S": 2
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 1.0782627820590576,
+      "pallet_xy_m": [
+        0.0021346367537126085,
+        0.002678928342917884
+      ],
+      "qpos_rad": [
+        -0.022356455610110668,
+        0.01546637670122375,
+        -0.013314647067764408,
+        0.023930887300091547,
+        0.015518395673052979,
+        -0.007602405652699526
+      ],
+      "stack_yaw_rad": -0.010283666948528105
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T4/seed_0000009862/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "mix": {
+      "S": 2,
+      "M": 3,
+      "L": 5
+    }
+  },
+  "9878": {
+    "variant": "T4",
+    "seed": 9878,
+    "count": 12,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 6,
+      "M": 4,
+      "S": 2
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 0.9569098959536042,
+      "pallet_xy_m": [
+        -0.00012797117614130743,
+        -0.0015770003713473997
+      ],
+      "qpos_rad": [
+        0.0034825983580233297,
+        -0.00808034953444986,
+        0.0031713812788268653,
+        0.022019810329348258,
+        -0.0037149022932553427,
+        0.017877484007991155
+      ],
+      "stack_yaw_rad": -0.007726366820064664
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T4/seed_0000009878/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "mix": {
+      "S": 2,
+      "M": 4,
+      "L": 6
+    }
+  },
+  "9935": {
+    "variant": "T4",
+    "seed": 9935,
+    "count": 7,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 4,
+      "M": 2,
+      "S": 1
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 0.9388440093538559,
+      "pallet_xy_m": [
+        0.00012962924397669738,
+        0.0027424699697569848
+      ],
+      "qpos_rad": [
+        0.0077728079530010735,
+        0.012025510682673435,
+        0.020303859068009,
+        -0.015430488933108086,
+        0.0033498215327970454,
+        0.016854741095788092
+      ],
+      "stack_yaw_rad": 0.005325733139286953
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T4/seed_0000009935/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "mix": {
+      "S": 1,
+      "M": 2,
+      "L": 4
+    }
+  },
+  "9952": {
+    "variant": "T4",
+    "seed": 9952,
+    "count": 5,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 2,
+      "M": 2,
+      "S": 1
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 0.9578977949670663,
+      "pallet_xy_m": [
+        -0.0021605852672842854,
+        0.0015223459131266624
+      ],
+      "qpos_rad": [
+        -0.011239890486496769,
+        -0.019008068225218944,
+        -0.019402806546228883,
+        -0.028999610580068606,
+        0.02896116886404327,
+        0.022622914994441537
+      ],
+      "stack_yaw_rad": 0.01967754645906306
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T4/seed_0000009952/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "mix": {
+      "S": 1,
+      "M": 2,
+      "L": 2
+    }
+  },
+  "9953": {
+    "variant": "T4",
+    "seed": 9953,
+    "count": 10,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 5,
+      "M": 3,
+      "S": 2
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 0.9762435317201276,
+      "pallet_xy_m": [
+        -0.0009379934985300547,
+        -0.0011867781829480448
+      ],
+      "qpos_rad": [
+        -0.01153837796927562,
+        0.01404735787957663,
+        -0.02556118625543222,
+        -0.0009591741599044579,
+        0.017502741307051282,
+        0.009983717629413913
+      ],
+      "stack_yaw_rad": 0.016923889126373336
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T4/seed_0000009953/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "mix": {
+      "S": 2,
+      "M": 3,
+      "L": 5
+    }
+  },
+  "9964": {
+    "variant": "T4",
+    "seed": 9964,
+    "count": 9,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 4,
+      "M": 3,
+      "S": 2
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 1.0392141119336664,
+      "pallet_xy_m": [
+        0.000745935094737242,
+        -0.0012391775101944962
+      ],
+      "qpos_rad": [
+        0.009143372923967837,
+        -0.021109587990536752,
+        -0.019499907554409467,
+        0.012986629908398321,
+        0.029503308795819957,
+        -0.022043344342649457
+      ],
+      "stack_yaw_rad": -0.013777369140809998
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T4/seed_0000009964/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "mix": {
+      "S": 2,
+      "M": 3,
+      "L": 4
+    }
+  },
+  "9968": {
+    "variant": "T4",
+    "seed": 9968,
+    "count": 10,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 5,
+      "M": 3,
+      "S": 2
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 1.0504100864895642,
+      "pallet_xy_m": [
+        -0.0024116581025146145,
+        0.0023597952093594903
+      ],
+      "qpos_rad": [
+        0.003933930040404605,
+        0.01692619761127702,
+        0.014813775851715227,
+        0.0028738040820836808,
+        0.024725790745727817,
+        -0.012018156480355247
+      ],
+      "stack_yaw_rad": 0.007750166275788631
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T4/seed_0000009968/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "mix": {
+      "S": 2,
+      "M": 3,
+      "L": 5
+    }
+  },
+  "9970": {
+    "variant": "T4",
+    "seed": 9970,
+    "count": 10,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 5,
+      "M": 3,
+      "S": 2
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 1.0165292587954398,
+      "pallet_xy_m": [
+        -0.002365366942610221,
+        -0.000690791078848283
+      ],
+      "qpos_rad": [
+        0.0024847981323021517,
+        0.010786479218546856,
+        0.018336669472315555,
+        0.028314332742585713,
+        -0.0010229314842129245,
+        -0.010725853965235642
+      ],
+      "stack_yaw_rad": -0.01493902011386906
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T4/seed_0000009970/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "mix": {
+      "S": 2,
+      "M": 3,
+      "L": 5
+    }
+  },
+  "9974": {
+    "variant": "T4",
+    "seed": 9974,
+    "count": 11,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 6,
+      "M": 3,
+      "S": 2
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 0.9844576903428498,
+      "pallet_xy_m": [
+        -0.000793027060376237,
+        0.002347600967494979
+      ],
+      "qpos_rad": [
+        0.011651370126402778,
+        -0.0022140436738385012,
+        0.025931059863202308,
+        -0.010419576253423882,
+        0.01161922447019776,
+        -0.004871327064525206
+      ],
+      "stack_yaw_rad": -0.004932385961094092
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T4/seed_0000009974/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "mix": {
+      "S": 2,
+      "M": 3,
+      "L": 6
+    }
+  },
+  "9988": {
+    "variant": "T4",
+    "seed": 9988,
+    "count": 6,
+    "stress": 1.0,
+    "suction_scale": 1.0,
+    "expected_counts": {
+      "L": 3,
+      "M": 2,
+      "S": 1
+    },
+    "expected_jitter": {
+      "conveyor_speed_scale": 1.018397026804094,
+      "pallet_xy_m": [
+        -0.002816166377602949,
+        -0.0023080722155481336
+      ],
+      "qpos_rad": [
+        -0.011941822682378925,
+        -0.025568109362787767,
+        -0.01978020682580331,
+        0.016788573849137033,
+        0.0054529503920963465,
+        -0.018064609516780322
+      ],
+      "stack_yaw_rad": 0.0053845117934408215
+    },
+    "expected_source_sha256": "978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a",
+    "raw_audit": "_raw/T4/seed_0000009988/episode.h5",
+    "source": "palletizing_v3_ndov",
+    "fixed_eligible": true,
+    "mix": {
+      "S": 1,
+      "M": 2,
+      "L": 3
+    }
+  }
+}

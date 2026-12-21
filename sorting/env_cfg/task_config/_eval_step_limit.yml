@@ -1,0 +1,5 @@
+# 评测步数上限（策略评测 is_test=True 时生效）
+crate_transfer_by_instruction: 2000
+shelf_pick_by_instruction: 1800
+sort_goods_from_shelf_into_crate: 1500
+shelf_seed_by_color: 1000

@@ -12,7 +12,7 @@
 # Python environments and caches
 .venv/
 venv/
-__pycache__/
+**/__pycache__/
 *.py[cod]
 .pytest_cache/
 .mypy_cache/
@@ -29,3 +29,6 @@ dist/
 /runs/
 /wandb/
 *.log
+
+# 压缩模型解压后的产物（由 setup_meshes.sh 生成）
+**/box2_Link.dae

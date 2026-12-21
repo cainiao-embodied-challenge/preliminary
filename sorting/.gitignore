@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+eval_result/
+trajectory/
+.data/
+*.mp4
+.DS_Store

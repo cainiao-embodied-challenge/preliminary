@@ -1,0 +1,82 @@
+# inference.yaml 模板 —— palletizing_v3 提交方按实际填写，不得留空
+# 协议字段名以 scripts/eval_policy_pallet.py（客户端）+ XPolicyLab/policy/Lerobot_Pi05/model.py（适配器）为准。
+# 单臂 UR5 吸盘 7 维；obs 输入 state 键 joint_state/ee_joint_state，动作输出键 arm_joint_state/ee_joint_state。
+
+protocol:
+  data_format_version: "v1.0"
+  action_type: "joint"        # 仅 joint（7 维单臂）
+  frequency: 10               # 策略行率 10 Hz；必须与评测 --frequency 一致（控制 60 Hz）
+
+# 运行入口（主办方服务器按此拉起策略）
+entrypoint:
+  policy_name: "Lerobot_Pi05"               # XPolicyLab/policy/Lerobot_Pi05/
+  eval_sh: "XPolicyLab/policy/Lerobot_Pi05/eval.sh"
+  conda_env: "lerobot-py312"                # 策略侧（torch + lerobot>=0.7.1 + stock transformers 5.x）
+  transport: "legacy_tcp"                   # stdlib socket + json/base64 + numpy（缺 websockets/msgpack）
+  host: "127.0.0.1"
+  port: 0                                   # 0=由 eval.sh get_free_port 分配
+
+# 模型加载（纯 LeRobot/PyTorch，复用已验证 policies.pallet_v3_pi05_core.Pi05Core）
+model:
+  framework: "lerobot"
+  base_model: "lerobot/pi05_base"           # pi0.5 架构
+  checkpoint_dir: "models/pretrained_model" # config.json(type==pi05) + model.safetensors + processors
+  path: "models/pretrained_model/model.safetensors"
+  sha256: "<model.safetensors sha256>"
+  config: "models/pretrained_model/config.json"
+  # norm_stats 覆盖被拒绝：checkpoint QUANTILES postprocessor 权威（动作反归一化）。
+  norm_stats: null
+
+# 观测预处理（与训练时逐项一致；RGB 端到端，适配器不做通道转换）
+observation:
+  use_cameras: ["cam_head", "cam_wrist", "cam_overview"]  # 由 checkpoint VISUAL 推导；2 路去掉 overview
+  color_order: "rgb"                        # server 已解码为 RGB；适配器仅 copy，不 swap
+  image_size: [480, 640]                    # [H, W] 原生相机尺寸（pi05 内部 resize/归一化）
+  image_resize: "model_internal"            # 由 pi05 preprocessor 处理
+  normalize:
+    # pi05 内部 img*2-1：输入须 float32 [0,1]（core._observation div 255 后 permute）。
+    mean: [0.5, 0.5, 0.5]
+    std: [0.5, 0.5, 0.5]
+  # obs 输入 state 键（process_data._get_state_keys obs/joint/single-arm）：
+  state_fields: ["joint_state", "ee_joint_state"]   # joint_state(6 qpos rad) + ee_joint_state(1 vacuum)
+  state_normalization: "checkpoint_preprocessor"    # 由 checkpoint policy_preprocessor 处理
+  use_depth: false                          # nodepth；get_obs(include_depth=False)
+  language:
+    source: "instruction"                   # 原生 INSTRUCTIONS[variant]；override 仅改 policy prompt
+    tokenizer: "checkpoint_builtin"         # make_pre_post_processors(pretrained_path=ckpt)
+    max_length: 64
+
+# 动作输出（一次推理 = n_exec 行 chunk；绝对关节 + 二值真空）
+action:
+  chunk_size: 10                            # n_exec 行（action_chunk_steps；0=ckpt n_action_steps，clamp 1..50）
+  # action_type=joint: 7 维 [arm_joint(6 绝对 qtarget rad), ee_joint(1 binary vacuum)]
+  # 节奏：10 Hz 行率 ↔ 60 Hz 控制，STRIDE=6；每行线性插值 fraction=(tick%6+1)/6，
+  #       真空 step-held 二值；一次推理覆盖 6*n_exec tick（n_exec=10⇒60，25⇒150）。
+  denormalize: true                         # checkpoint QUANTILES postprocessor 反归一化
+  gripper:
+    convention: "binary_vacuum: 1=ON(suction), 0=OFF"
+    range: [0.0, 1.0]
+  legalize: "clip joints 1-ulp inside qlimits; vacuum >=0.5 binarize"  # server 侧，如已验证
+  pose_convention: null                     # action_type=joint，无 ee pose
+
+# 运行与确定性开关
+runtime:
+  device: "auto"                            # cuda-on-HIP 自动；cuda:0 显式
+  dtype: "bfloat16"                         # auto=checkpoint dtype；bf16/fp32 强制（from_pretrained 前设 config.dtype）
+  seed: 0                                   # torch_seed = TORCH_SEED_BASE(20261207) + episode seed
+  deterministic: true                       # 专用 CPU generator，n_samples=1 保权威路径
+  tf32: false
+  cudnn_benchmark: false
+  num_threads: 1
+  batch_size: 1                             # single_ur5_suction 单环境（无 config.sim，不调 get_batch_size）
+  compile: false
+
+# 已知差异/限制（提交方自述）
+notes: |
+  - 神圣 env 文件（envs/palletizing_v3/* + env_cfg/palletizing_v3/tasks.yml）字节不变；
+    1mm 封接/碰撞判据/成功审计不改；所有适配在 client/adapter 层。
+  - source_fingerprint=978c5336aed70bbbcfa9ef4be1a2d0a96e14cace4c2e5f0052c6dcf8fbc7150a。
+  - 训练数据=lerobot_data/palletizing_v1216_nodepth_overview（3 路 head/wrist/overview，nodepth，7 维，fps10）。
+  - GPU 型号/驱动/CUDA/PyTorch/SAPIEN 版本差异；ROCm gfx1100 需 HSA_OVERRIDE_GFX_VERSION=11.0.0。
+  - 本机仅 CUDA 验证；ROCm 端到端待 AMD 机器验证。
+  - 异常（超时/空 chunk/崩溃）：客户端 raise → episode success=False；随机专家预检不可解→跳过补足。
