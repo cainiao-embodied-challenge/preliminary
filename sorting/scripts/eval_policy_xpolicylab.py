@@ -301,6 +301,7 @@ def main(usr_args: dict[str, Any]) -> None:
         print_config(args, embodiment_name)
 
     task_env = class_decorator(args["task_name"])
+    wrap_setup_demo_with_eval_head(task_env, args)
     usr_args["left_arm_dim"] = len(args["left_embodiment_config"]["arm_joints_name"][0])
     usr_args["right_arm_dim"] = len(args["right_embodiment_config"]["arm_joints_name"][1])
 
@@ -572,6 +573,7 @@ def batch_eval_worker(
 
     try:
         task_env = class_decorator(args["task_name"])
+        wrap_setup_demo_with_eval_head(task_env, args)
         model_client = build_policy_client(usr_args)
 
         while not stop_event.is_set():
@@ -1447,6 +1449,11 @@ def parse_additional_info(additional_info: str) -> dict[str, Any]:
         key, value = item.split("=", 1)
         result[key.strip()] = parse_value(value.strip())
     return result
+
+
+def wrap_setup_demo_with_eval_head(task_env, args: dict[str, Any]) -> None:
+    from eval_head_cam import wrap_setup_demo_with_eval_head as _wrap_setup_demo
+    _wrap_setup_demo(task_env, args)
 
 
 def parse_value(value: str) -> Any:
